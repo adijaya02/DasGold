@@ -583,7 +583,8 @@ body{
 
 .chart-box{
     position:relative;
-    height:370px;
+    height:100%;
+    min-height:390px;
     min-width:0;
     background:#ffffff;
     border:1px solid #f1f5f9;
@@ -597,9 +598,10 @@ body{
     background:linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
     border:1px solid var(--border-light);
     border-radius:16px;
-    padding:22px;
+    padding:20px;
     display:flex;
     flex-direction:column;
+    gap:12px;
 }
 
 .ranking-header{
@@ -607,7 +609,6 @@ body{
     justify-content:space-between;
     align-items:center;
     gap:8px;
-    margin-bottom:18px;
 }
 
 .ranking-header h3{
@@ -618,21 +619,21 @@ body{
 }
 
 #tanggalRingkasan{
-    font-size:12px;
+    font-size:11.5px;
     color:var(--text-secondary);
     background:#ffffff;
     border:1px solid var(--border-light);
     padding:4px 10px;
     border-radius:20px;
     font-weight:500;
+    white-space:nowrap;
 }
 
 .profit-highlight{
     background:var(--green-bg);
     border:1px solid var(--green-border);
     border-radius:14px;
-    padding:16px;
-    margin-bottom:14px;
+    padding:14px 16px;
     transition:all .25s ease;
 }
 
@@ -645,11 +646,11 @@ body{
     display:flex;
     justify-content:space-between;
     align-items:center;
-    margin-bottom:6px;
+    margin-bottom:4px;
 }
 
 .profit-label{
-    font-size:12.5px;
+    font-size:12px;
     font-weight:600;
     color:var(--text-secondary);
 }
@@ -670,7 +671,7 @@ body{
 
 .profit-highlight strong{
     display:block;
-    font-size:24px;
+    font-size:23px;
     font-weight:700;
     letter-spacing:-0.4px;
     color:var(--green-text);
@@ -680,16 +681,16 @@ body{
     background:#ffffff;
     border:1px solid var(--border-light);
     border-radius:14px;
-    padding:4px 16px;
+    padding:2px 16px;
 }
 
 .rank-item{
     display:flex;
     justify-content:space-between;
     align-items:center;
-    padding:14px 0;
+    padding:11px 0;
     border-bottom:1px solid #f1f5f9;
-    font-size:13.5px;
+    font-size:13px;
 }
 
 .rank-item:last-child{
@@ -704,7 +705,201 @@ body{
 .rank-item strong{
     color:var(--text-primary);
     font-weight:600;
-    font-size:14.5px;
+    font-size:14px;
+}
+
+/* =====================================================
+   SIMULASI HARGA TARGET
+===================================================== */
+.sim-box{
+    background:#ffffff;
+    border:1px solid #dbeafe;
+    border-radius:14px;
+    padding:14px 16px;
+    box-shadow:0 2px 10px rgba(31,134,255,.05);
+}
+
+.sim-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    margin-bottom:10px;
+}
+
+.sim-title{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-size:13px;
+    font-weight:700;
+    color:var(--navy-main);
+}
+
+.sim-title svg{
+    color:var(--accent-blue);
+    flex-shrink:0;
+}
+
+.sim-reset{
+    border:none;
+    background:#f1f5f9;
+    color:var(--text-secondary);
+    font-size:11px;
+    font-weight:600;
+    padding:3px 9px;
+    border-radius:6px;
+    cursor:pointer;
+    transition:.2s;
+    display:none;
+}
+
+.sim-reset.show{
+    display:inline-block;
+}
+
+.sim-reset:hover{
+    background:#e2e8f0;
+    color:var(--text-primary);
+}
+
+.sim-input-group{
+    position:relative;
+    display:flex;
+    align-items:center;
+    background:#f8fafc;
+    border:1.5px solid var(--border-light);
+    border-radius:10px;
+    padding:0 12px;
+    transition:all .2s ease;
+}
+
+.sim-input-group:focus-within{
+    background:#ffffff;
+    border-color:var(--accent-blue);
+    box-shadow:0 0 0 3px rgba(31,134,255,.12);
+}
+
+.sim-prefix{
+    font-size:13px;
+    font-weight:600;
+    color:var(--text-secondary);
+    margin-right:6px;
+    user-select:none;
+}
+
+.sim-input-group input{
+    width:100%;
+    border:none;
+    background:transparent;
+    padding:9px 0;
+    font-size:14px;
+    font-weight:600;
+    color:var(--text-primary);
+    outline:none;
+    min-width:0;
+}
+
+.sim-input-group input::placeholder{
+    font-weight:400;
+    color:var(--text-muted);
+    font-size:12.5px;
+}
+
+.sim-suffix{
+    font-size:11px;
+    font-weight:500;
+    color:var(--text-muted);
+    margin-left:6px;
+    white-space:nowrap;
+    user-select:none;
+}
+
+.sim-presets{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:6px;
+    margin-top:8px;
+}
+
+.sim-chip{
+    border:1px solid #dbeafe;
+    background:#eff6ff;
+    color:var(--accent-blue);
+    font-size:11.5px;
+    font-weight:600;
+    padding:5px 4px;
+    border-radius:7px;
+    cursor:pointer;
+    text-align:center;
+    transition:.15s;
+}
+
+.sim-chip:hover{
+    background:var(--accent-blue);
+    border-color:var(--accent-blue);
+    color:#ffffff;
+}
+
+.sim-result{
+    margin-top:11px;
+    padding-top:10px;
+    border-top:1px dashed var(--border-light);
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+
+.sim-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    font-size:12.5px;
+}
+
+.sim-row span{
+    color:var(--text-secondary);
+}
+
+.sim-row strong{
+    color:var(--text-primary);
+    font-weight:700;
+    font-size:13.5px;
+}
+
+.sim-profit-wrap{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+}
+
+.sim-roi-tag{
+    font-size:11px;
+    font-weight:700;
+    padding:1px 6px;
+    border-radius:5px;
+    background:#f1f5f9;
+    color:var(--text-secondary);
+}
+
+.sim-roi-tag.up{
+    background:var(--green-bg);
+    color:var(--green-text);
+}
+
+.sim-roi-tag.down{
+    background:var(--red-bg);
+    color:var(--red-text);
+}
+
+.sim-hint{
+    font-size:11.5px;
+    color:var(--text-muted);
+    text-align:right;
+    margin-top:2px;
 }
 
 /* =====================================================
@@ -717,6 +912,11 @@ body{
 
     .chart-area{
         grid-template-columns:1fr;
+    }
+
+    .chart-box{
+        height:320px;
+        min-height:320px;
     }
 }
 
@@ -803,11 +1003,12 @@ body{
 
     .chart-box{
         height:250px;
+        min-height:250px;
         padding:10px;
     }
 
     .ranking{
-        padding:18px;
+        padding:16px;
     }
 }
 
@@ -978,7 +1179,7 @@ body{
 
                 <div class="card">
                     <div class="card-top">
-                        <div class="card-title">Harga Jual (Buyback)</div>
+                        <div class="card-title">Harga Jual</div>
                         <div class="card-icon icon-emerald">
                             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
@@ -1086,6 +1287,54 @@ body{
                                 <strong class="num-tabular" id="uangApp">Rp 0</strong>
                             </div>
                         </div>
+
+                        <div class="sim-box">
+                            <div class="sim-header">
+                                <div class="sim-title">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <circle cx="12" cy="12" r="6"></circle>
+                                        <circle cx="12" cy="12" r="2"></circle>
+                                    </svg>
+                                    <span>Simulasi Harga Target</span>
+                                </div>
+                                <button type="button" class="sim-reset" id="simResetBtn">Reset</button>
+                            </div>
+
+                            <div class="sim-input-group">
+                                <span class="sim-prefix">Rp</span>
+                                <input
+                                    type="number"
+                                    id="targetHargaInput"
+                                    min="0"
+                                    step="10"
+                                    placeholder="Target harga jual"
+                                    aria-label="Target harga jual per 0,01 gram">
+                                <span class="sim-suffix">/ 0,01 gr</span>
+                            </div>
+
+                            <div class="sim-presets">
+                                <button type="button" class="sim-chip" id="simBreakEvenBtn" title="Harga jual minimal untuk titik impas">Impas</button>
+                                <button type="button" class="sim-chip" data-pct="5">+5%</button>
+                                <button type="button" class="sim-chip" data-pct="10">+10%</button>
+                                <button type="button" class="sim-chip" data-pct="20">+20%</button>
+                            </div>
+
+                            <div class="sim-result">
+                                <div class="sim-row">
+                                    <span>Estimasi Aset</span>
+                                    <strong class="num-tabular" id="simNilaiAset">-</strong>
+                                </div>
+                                <div class="sim-row">
+                                    <span>Proyeksi Profit</span>
+                                    <div class="sim-profit-wrap">
+                                        <strong class="num-tabular" id="simProfit">-</strong>
+                                        <span class="sim-roi-tag num-tabular" id="simRoiBadge">0,00%</span>
+                                    </div>
+                                </div>
+                                <div class="sim-hint num-tabular" id="simDeltaNow">Isi target harga jual untuk melihat simulasi</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1098,6 +1347,9 @@ body{
     function formatRupiah(n, round = true) {
         const num = Number(n) || 0;
         const val = round ? Math.round(num) : num;
+        if (val < 0) {
+            return "-Rp " + Math.abs(val).toLocaleString("id-ID");
+        }
         return "Rp " + val.toLocaleString("id-ID");
     }
 
@@ -1157,6 +1409,14 @@ body{
     }
 
     /* =====================================================
+       STATE GLOBAL UNTUK SIMULASI & DATA
+    ===================================================== */
+    let currentHargaJual = 0;
+    let latestTotalAset = 0;
+    let latestTotalModal = 0;
+    let latestUangApp = 0;
+
+    /* =====================================================
        SIDEBAR & NAVIGASI
     ===================================================== */
     const toggleBtn = document.getElementById("toggleSidebar");
@@ -1205,6 +1465,88 @@ body{
     });
 
     /* =====================================================
+       SIMULASI HARGA TARGET
+    ===================================================== */
+    const targetHargaInput = document.getElementById("targetHargaInput");
+    const simResetBtn = document.getElementById("simResetBtn");
+    const simBreakEvenBtn = document.getElementById("simBreakEvenBtn");
+    const simNilaiAsetEl = document.getElementById("simNilaiAset");
+    const simProfitEl = document.getElementById("simProfit");
+    const simRoiBadgeEl = document.getElementById("simRoiBadge");
+    const simDeltaNowEl = document.getElementById("simDeltaNow");
+
+    function updateTargetSimulation() {
+        const target001 = parseFloat(targetHargaInput.value) || 0;
+
+        if (target001 > 0) {
+            simResetBtn.classList.add("show");
+        } else {
+            simResetBtn.classList.remove("show");
+        }
+
+        if (target001 <= 0 || latestTotalAset <= 0) {
+            simNilaiAsetEl.textContent = "-";
+            simProfitEl.textContent = "-";
+            simProfitEl.style.color = "var(--text-primary)";
+            simRoiBadgeEl.className = "sim-roi-tag num-tabular";
+            simRoiBadgeEl.textContent = "0,00%";
+            simDeltaNowEl.textContent = "Isi target harga jual untuk melihat simulasi";
+            return;
+        }
+
+        const estNilaiAset = Math.round(latestTotalAset * target001 * 100);
+        const estProfit = estNilaiAset - latestTotalModal;
+        const estRoi = latestTotalModal > 0 ? (estProfit / latestTotalModal) * 100 : 0;
+        const deltaNow = estNilaiAset - latestUangApp;
+
+        simNilaiAsetEl.textContent = formatRupiah(estNilaiAset);
+        simProfitEl.textContent = (estProfit > 0 ? "+" : "") + formatRupiah(estProfit);
+
+        const roiSign = estRoi > 0 ? "+" : "";
+        simRoiBadgeEl.textContent = roiSign + estRoi.toFixed(2).replace(".", ",") + "%";
+
+        if (estProfit >= 0) {
+            simProfitEl.style.color = "#16a34a";
+            simRoiBadgeEl.className = "sim-roi-tag up num-tabular";
+        } else {
+            simProfitEl.style.color = "#dc2626";
+            simRoiBadgeEl.className = "sim-roi-tag down num-tabular";
+        }
+
+        if (deltaNow > 0) {
+            simDeltaNowEl.textContent = `+${formatRupiah(deltaNow)} dibanding nilai sekarang`;
+        } else if (deltaNow < 0) {
+            simDeltaNowEl.textContent = `${formatRupiah(deltaNow)} dibanding nilai sekarang`;
+        } else {
+            simDeltaNowEl.textContent = "Sama dengan nilai aset sekarang";
+        }
+    }
+
+    targetHargaInput.addEventListener("input", updateTargetSimulation);
+
+    simResetBtn.addEventListener("click", () => {
+        targetHargaInput.value = "";
+        updateTargetSimulation();
+    });
+
+    simBreakEvenBtn.addEventListener("click", () => {
+        if (latestTotalAset <= 0 || latestTotalModal <= 0) return;
+        const breakEven001 = Math.ceil(latestTotalModal / (latestTotalAset * 100));
+        targetHargaInput.value = breakEven001;
+        updateTargetSimulation();
+    });
+
+    document.querySelectorAll(".sim-chip[data-pct]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            if (currentHargaJual <= 0) return;
+            const pct = Number(btn.dataset.pct) || 0;
+            const targetPrice = Math.round(currentHargaJual * (1 + pct / 100));
+            targetHargaInput.value = targetPrice;
+            updateTargetSimulation();
+        });
+    });
+
+    /* =====================================================
        LOAD HARGA EMAS & INDIKATOR PERUBAHAN HARIAN
     ===================================================== */
     async function loadHarga() {
@@ -1236,6 +1578,12 @@ body{
 
             const beliNow = Number(currentData.harga_beli) || 0;
             const jualNow = Number(currentData.harga_jual) || 0;
+            currentHargaJual = jualNow;
+
+            if (jualNow > 0) {
+                targetHargaInput.placeholder = `Contoh: ${Math.round(jualNow + 1000)}`;
+            }
+
             const currentKey = normalizeDateKey(currentData.tanggal);
 
             document.getElementById("hargaBeli").innerText = formatRupiah(beliNow, false);
@@ -1251,7 +1599,6 @@ body{
             document.getElementById("tanggalHarga").innerText = tanggal;
             document.getElementById("tanggalHarga2").innerText = tanggal;
 
-            // Cari data hari sebelumnya yang lebih lama dari tanggal harga hari ini
             let prevItem = null;
             if (historyList.length > 0) {
                 if (currentKey) {
@@ -1280,7 +1627,6 @@ body{
                 prevItem ? prevItem.tanggal : null
             );
 
-            // Hitung selisih (spread) antara harga beli dan harga jual
             const spreadRp = beliNow - jualNow;
             const spreadPct = beliNow > 0 ? (spreadRp / beliNow) * 100 : 0;
             document.getElementById("spreadBadge").textContent =
@@ -1448,19 +1794,26 @@ body{
 
             const untungRugi = Number(latest.untung_rugi || 0);
             const totalModal = Number(latest.total_modal || 0);
+            const totalAset = Number(latest.total_aset || 0);
+            const uangApp = Number(latest.jumlah_uang_aplikasi || 0);
+
+            latestTotalAset = totalAset;
+            latestTotalModal = totalModal;
+            latestUangApp = uangApp;
+
             const roiPercent = totalModal > 0 ? ((untungRugi / totalModal) * 100) : 0;
             const roiSign = roiPercent > 0 ? "+" : "";
 
             // Update Card
-            document.getElementById("berat").innerText = formatGram(latest.total_aset) + " gr";
-            document.getElementById("saldo").innerText = formatRupiah(latest.jumlah_uang_aplikasi);
+            document.getElementById("berat").innerText = formatGram(totalAset) + " gr";
+            document.getElementById("saldo").innerText = formatRupiah(uangApp);
             document.getElementById("tanggalSaldo").innerText = tanggal;
 
             // Update Ringkasan
             document.getElementById("tanggalRingkasan").innerText = tanggal;
             document.getElementById("profit").innerText = (untungRugi > 0 ? "+" : "") + formatRupiah(untungRugi);
             document.getElementById("modal").innerText = formatRupiah(totalModal);
-            document.getElementById("uangApp").innerText = formatRupiah(latest.jumlah_uang_aplikasi);
+            document.getElementById("uangApp").innerText = formatRupiah(uangApp);
             document.getElementById("roiBadge").innerText = roiSign + roiPercent.toFixed(2).replace(".", ",") + "%";
 
             const profitEl = document.getElementById("profit");
@@ -1472,6 +1825,8 @@ body{
                 profitEl.style.color = "#dc2626";
                 profitCard.classList.add("loss");
             }
+
+            updateTargetSimulation();
 
             const activeBtn = document.querySelector(".filter button.active");
             renderChart(activeBtn ? activeBtn.dataset.filter : "30");
