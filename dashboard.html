@@ -514,32 +514,62 @@ body{
     justify-content:space-between;
     align-items:center;
     gap:16px;
-    margin-bottom:24px;
-    padding-bottom:18px;
+    margin-bottom:20px;
+    padding-bottom:16px;
     border-bottom:1px solid #f1f5f9;
+    flex-wrap:wrap;
 }
 
-.tabs{
-    display:flex;
+.chart-mode-switch{
+    display:inline-flex;
+    gap:4px;
+    background:#f1f5f9;
+    padding:5px;
+    border-radius:12px;
+    border:1px solid #e2e8f0;
+}
+
+.mode-btn{
+    display:inline-flex;
     align-items:center;
-    gap:12px;
+    gap:7px;
+    border:none;
+    background:transparent;
+    color:var(--text-secondary);
+    padding:8px 15px;
+    border-radius:9px;
+    font-size:13.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:all .2s ease;
 }
 
-.tab{
-    font-size:17px;
-    font-weight:700;
+.mode-btn:hover{
     color:var(--text-primary);
-    display:flex;
-    align-items:center;
-    gap:10px;
 }
 
-.tab-dot{
-    width:10px;
-    height:10px;
+.mode-btn.active{
+    background:#ffffff;
+    color:var(--navy-main);
+    box-shadow:0 2px 8px rgba(15,23,42,.08);
+}
+
+.mode-dot{
+    width:8px;
+    height:8px;
     border-radius:50%;
+    background:var(--text-muted);
+    transition:.2s;
+}
+
+.mode-btn.active[data-mode="profit"] .mode-dot{
+    background:#16a34a;
+    box-shadow:0 0 0 3px rgba(22,163,74,.18);
+}
+
+.mode-btn.active[data-mode="aset"] .mode-dot{
     background:var(--accent-blue);
-    box-shadow:0 0 0 4px rgba(31,134,255,.16);
+    box-shadow:0 0 0 3px rgba(31,134,255,.18);
 }
 
 .filter{
@@ -581,15 +611,170 @@ body{
     align-items:stretch;
 }
 
-.chart-box{
-    position:relative;
-    height:100%;
-    min-height:390px;
+.chart-col{
     min-width:0;
     background:#ffffff;
-    border:1px solid #f1f5f9;
+    border:1px solid var(--border-light);
     border-radius:16px;
-    padding:16px;
+    padding:18px 18px 14px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+}
+
+/* Live Readout Header di Atas Grafik */
+.chart-readout{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+    padding-bottom:14px;
+    border-bottom:1px dashed #e2e8f0;
+    flex-wrap:wrap;
+}
+
+.readout-left{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+}
+
+.readout-kicker{
+    font-size:12px;
+    font-weight:600;
+    color:var(--text-secondary);
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.readout-date{
+    font-weight:500;
+    color:var(--text-muted);
+}
+
+.readout-main-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.readout-value{
+    font-size:clamp(22px, 2vw, 28px);
+    font-weight:700;
+    color:var(--text-primary);
+    letter-spacing:-0.5px;
+    line-height:1.15;
+}
+
+.readout-badge{
+    font-size:12px;
+    font-weight:700;
+    padding:3px 10px;
+    border-radius:20px;
+    background:#f1f5f9;
+    color:var(--text-secondary);
+}
+
+.readout-badge.up{
+    background:var(--green-bg);
+    color:var(--green-text);
+    border:1px solid var(--green-border);
+}
+
+.readout-badge.down{
+    background:var(--red-bg);
+    color:var(--red-text);
+    border:1px solid var(--red-border);
+}
+
+.readout-right{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:6px;
+}
+
+.period-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:12px;
+    font-weight:600;
+    padding:5px 11px;
+    border-radius:10px;
+    background:#f8fafc;
+    border:1px solid var(--border-light);
+    color:var(--text-secondary);
+}
+
+.period-pill strong.up{
+    color:var(--green-text);
+}
+
+.period-pill strong.down{
+    color:var(--red-text);
+}
+
+.chart-legend-inline{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    font-size:11.5px;
+    font-weight:500;
+    color:var(--text-secondary);
+    flex-wrap:wrap;
+}
+
+.legend-item{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+}
+
+.legend-line{
+    width:16px;
+    height:3px;
+    border-radius:2px;
+}
+
+.legend-line.green{
+    background:#16a34a;
+}
+
+.legend-line.red{
+    background:#dc2626;
+}
+
+.legend-line.blue{
+    background:#1f86ff;
+}
+
+.legend-line.dashed{
+    background:repeating-linear-gradient(90deg, #64748b 0 4px, transparent 4px 7px);
+    height:2px;
+}
+
+.legend-dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+}
+
+.legend-dot.peak{
+    background:#16a34a;
+}
+
+.legend-dot.trough{
+    background:#f59e0b;
+}
+
+.chart-box{
+    position:relative;
+    flex:1;
+    min-height:310px;
+    min-width:0;
 }
 
 /* Ringkasan Box */
@@ -915,8 +1100,8 @@ body{
     }
 
     .chart-box{
-        height:320px;
-        min-height:320px;
+        height:290px;
+        min-height:290px;
     }
 }
 
@@ -981,14 +1166,25 @@ body{
     }
 
     .panel{
-        padding:18px;
+        padding:16px;
         border-radius:16px;
     }
 
     .panel-header{
         flex-direction:column;
-        align-items:flex-start;
-        gap:14px;
+        align-items:stretch;
+        gap:12px;
+    }
+
+    .chart-mode-switch{
+        display:grid;
+        grid-template-columns:repeat(2, 1fr);
+    }
+
+    .mode-btn{
+        justify-content:center;
+        font-size:12.5px;
+        padding:8px 10px;
     }
 
     .filter{
@@ -1001,10 +1197,17 @@ body{
         text-align:center;
     }
 
+    .chart-col{
+        padding:14px 12px 10px;
+    }
+
+    .readout-right{
+        align-items:flex-start;
+    }
+
     .chart-box{
-        height:250px;
-        min-height:250px;
-        padding:10px;
+        height:240px;
+        min-height:240px;
     }
 
     .ranking{
@@ -1242,11 +1445,15 @@ body{
 
             <div class="panel">
                 <div class="panel-header">
-                    <div class="tabs">
-                        <div class="tab active">
-                            <span class="tab-dot"></span>
-                            <span>Grafik Pertumbuhan Profit</span>
-                        </div>
+                    <div class="chart-mode-switch" role="tablist" aria-label="Jenis Grafik">
+                        <button type="button" class="mode-btn active" data-mode="profit">
+                            <span class="mode-dot"></span>
+                            <span>Profit / Rugi</span>
+                        </button>
+                        <button type="button" class="mode-btn" data-mode="aset">
+                            <span class="mode-dot"></span>
+                            <span>Aset vs Modal</span>
+                        </button>
                     </div>
 
                     <div class="filter">
@@ -1258,8 +1465,32 @@ body{
                 </div>
 
                 <div class="chart-area">
-                    <div class="chart-box">
-                        <canvas id="goldChart"></canvas>
+                    <div class="chart-col">
+                        <div class="chart-readout">
+                            <div class="readout-left">
+                                <div class="readout-kicker">
+                                    <span id="readoutTitle">Keuntungan / Rugi</span>
+                                    <span>•</span>
+                                    <span class="readout-date" id="readoutDate">-</span>
+                                </div>
+                                <div class="readout-main-row">
+                                    <div class="readout-value num-tabular" id="readoutValue">Rp 0</div>
+                                    <span class="readout-badge num-tabular" id="readoutBadge">0,00%</span>
+                                </div>
+                            </div>
+
+                            <div class="readout-right">
+                                <div class="period-pill num-tabular" id="periodDeltaPill">
+                                    <span>Perubahan Periode:</span>
+                                    <strong id="chartDelta">-</strong>
+                                </div>
+                                <div class="chart-legend-inline" id="chartLegend"></div>
+                            </div>
+                        </div>
+
+                        <div class="chart-box" id="chartBox">
+                            <canvas id="goldChart"></canvas>
+                        </div>
                     </div>
 
                     <div class="ranking">
@@ -1351,6 +1582,27 @@ body{
             return "-Rp " + Math.abs(val).toLocaleString("id-ID");
         }
         return "Rp " + val.toLocaleString("id-ID");
+    }
+
+    function formatRupiahShort(value) {
+        const num = Number(value) || 0;
+        const abs = Math.abs(num);
+        const sign = num < 0 ? "-" : "";
+
+        if (abs >= 1_000_000_000) {
+            const m = abs / 1_000_000_000;
+            const formatted = Number.isInteger(m) ? m : m.toFixed(1).replace(".", ",");
+            return `${sign}Rp ${formatted} M`;
+        }
+        if (abs >= 1_000_000) {
+            const jt = abs / 1_000_000;
+            const formatted = Number.isInteger(jt) ? jt : jt.toFixed(1).replace(".", ",");
+            return `${sign}Rp ${formatted} Jt`;
+        }
+        if (abs >= 1_000) {
+            return `${sign}Rp ${Math.round(abs / 1_000)} Rb`;
+        }
+        return `${sign}Rp ${Math.round(abs)}`;
     }
 
     function formatGram(n) {
@@ -1647,14 +1899,154 @@ body{
        CHART & RINGKASAN ASET
     ===================================================== */
     let asetData = [];
+    let currentFilteredData = [];
+    let activeChartMode = "profit";
+    let activeChartFilter = "30";
     let goldChartInstance = null;
-    const canvas = document.getElementById("goldChart");
 
-    function renderChart(filter = "30") {
+    const canvas = document.getElementById("goldChart");
+    const chartBox = document.getElementById("chartBox");
+    const readoutTitleEl = document.getElementById("readoutTitle");
+    const readoutDateEl = document.getElementById("readoutDate");
+    const readoutValueEl = document.getElementById("readoutValue");
+    const readoutBadgeEl = document.getElementById("readoutBadge");
+    const chartDeltaEl = document.getElementById("chartDelta");
+    const chartLegendEl = document.getElementById("chartLegend");
+
+    const visualGuidesPlugin = {
+        id: "visualGuides",
+        afterDatasetsDraw(chart) {
+            const { ctx, tooltip, chartArea, scales } = chart;
+            const yScale = scales.y;
+
+            // Label pill Titik Impas pada garis 0 saat mode profit
+            if (activeChartMode === "profit" && yScale && yScale.min < 0 && yScale.max > 0) {
+                const zeroY = yScale.getPixelForValue(0);
+                if (zeroY >= chartArea.top + 10 && zeroY <= chartArea.bottom - 10) {
+                    ctx.save();
+                    const text = "Impas Rp 0";
+                    ctx.font = "600 10px Poppins, sans-serif";
+                    const padX = 7;
+                    const textW = ctx.measureText(text).width;
+                    const boxW = textW + padX * 2;
+                    const boxH = 18;
+                    const boxX = chartArea.right - boxW - 6;
+                    const boxY = zeroY - boxH - 4;
+
+                    ctx.fillStyle = "#f1f5f9";
+                    ctx.strokeStyle = "#cbd5e1";
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.roundRect(boxX, boxY, boxW, boxH, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = "#475569";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText(text, boxX + padX, boxY + boxH / 2);
+                    ctx.restore();
+                }
+            }
+
+            // Garis bantu vertikal saat kursor / jari aktif
+            if (tooltip && tooltip._active && tooltip._active.length) {
+                const x = tooltip._active[0].element.x;
+                ctx.save();
+                ctx.beginPath();
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.25;
+                ctx.strokeStyle = "rgba(100, 116, 139, 0.5)";
+                ctx.moveTo(x, chartArea.top);
+                ctx.lineTo(x, chartArea.bottom);
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+    };
+
+    function updateReadoutForIndex(idx) {
+        if (!currentFilteredData.length) return;
+        const safeIdx = Math.max(0, Math.min(idx, currentFilteredData.length - 1));
+        const item = currentFilteredData[safeIdx];
+        const isLatest = safeIdx === currentFilteredData.length - 1;
+
+        const tglStr = new Date(item.tanggal_aset).toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        });
+        readoutDateEl.textContent = isLatest ? `Terbaru • ${tglStr}` : tglStr;
+
+        const profitVal = Number(item.untung_rugi || 0);
+        const modalVal = Number(item.total_modal || 0);
+        const asetVal = Number(item.jumlah_uang_aplikasi || 0);
+        const roiPct = modalVal > 0 ? (profitVal / modalVal) * 100 : 0;
+        const roiSign = roiPct > 0 ? "+" : "";
+
+        if (activeChartMode === "profit") {
+            readoutTitleEl.textContent = "Keuntungan / Rugi";
+            readoutValueEl.textContent = (profitVal > 0 ? "+" : "") + formatRupiah(profitVal);
+            readoutValueEl.style.color = profitVal >= 0 ? "#16a34a" : "#dc2626";
+
+            readoutBadgeEl.textContent = `${roiSign}${roiPct.toFixed(2).replace(".", ",")}%`;
+            readoutBadgeEl.className = profitVal >= 0
+                ? "readout-badge up num-tabular"
+                : "readout-badge down num-tabular";
+        } else {
+            readoutTitleEl.textContent = "Nilai Aset";
+            readoutValueEl.textContent = formatRupiah(asetVal);
+            readoutValueEl.style.color = "var(--navy-main)";
+
+            readoutBadgeEl.textContent = `Modal ${formatRupiahShort(modalVal)}`;
+            readoutBadgeEl.className = "readout-badge num-tabular";
+        }
+    }
+
+    function updatePeriodHeader(filteredData) {
+        if (!filteredData.length) {
+            chartDeltaEl.textContent = "-";
+            chartDeltaEl.className = "num-tabular";
+            chartLegendEl.innerHTML = "";
+            return;
+        }
+
+        const first = filteredData[0];
+        const last = filteredData[filteredData.length - 1];
+
+        if (activeChartMode === "profit") {
+            const delta = Number(last.untung_rugi || 0) - Number(first.untung_rugi || 0);
+            chartDeltaEl.textContent = (delta > 0 ? "+" : "") + formatRupiah(delta);
+            chartDeltaEl.className = delta > 0
+                ? "up num-tabular"
+                : (delta < 0 ? "down num-tabular" : "num-tabular");
+
+            chartLegendEl.innerHTML = `
+                <span class="legend-item"><span class="legend-line green"></span>Untung</span>
+                <span class="legend-item"><span class="legend-line red"></span>Rugi</span>
+                <span class="legend-item"><span class="legend-dot peak"></span>Tertinggi</span>
+                <span class="legend-item"><span class="legend-dot trough"></span>Terendah</span>
+            `;
+        } else {
+            const delta = Number(last.jumlah_uang_aplikasi || 0) - Number(first.jumlah_uang_aplikasi || 0);
+            chartDeltaEl.textContent = (delta > 0 ? "+" : "") + formatRupiah(delta);
+            chartDeltaEl.className = delta > 0
+                ? "up num-tabular"
+                : (delta < 0 ? "down num-tabular" : "num-tabular");
+
+            chartLegendEl.innerHTML = `
+                <span class="legend-item"><span class="legend-line blue"></span>Nilai Aset</span>
+                <span class="legend-item"><span class="legend-line dashed"></span>Total Modal</span>
+            `;
+        }
+    }
+
+    function renderChart(filter = activeChartFilter, mode = activeChartMode) {
+        activeChartFilter = filter;
+        activeChartMode = mode;
+
         if (!asetData.length) return;
 
         let filteredData = [];
-
         if (filter === "all") {
             filteredData = [...asetData];
         } else {
@@ -1671,6 +2063,10 @@ body{
             });
         }
 
+        currentFilteredData = filteredData;
+        updatePeriodHeader(filteredData);
+        updateReadoutForIndex(filteredData.length - 1);
+
         const labels = filteredData.map(item =>
             new Date(item.tanggal_aset).toLocaleDateString("id-ID", {
                 day: "2-digit",
@@ -1678,10 +2074,113 @@ body{
             })
         );
 
-        const profitData = filteredData.map(item => Number(item.untung_rugi || 0));
-        const lastProfit = profitData.length ? profitData[profitData.length - 1] : 0;
-        const isPositive = lastProfit >= 0;
-        const lineColor = isPositive ? "#16a34a" : "#dc2626";
+        let datasets = [];
+
+        if (mode === "profit") {
+            const profitData = filteredData.map(item => Number(item.untung_rugi || 0));
+            const maxVal = Math.max(...profitData);
+            const minVal = Math.min(...profitData);
+            const maxIdx = profitData.indexOf(maxVal);
+            const minIdx = profitData.lastIndexOf(minVal);
+            const lastIdx = profitData.length - 1;
+
+            datasets = [{
+                label: "Profit / Rugi",
+                data: profitData,
+                borderWidth: 2.6,
+                segment: {
+                    borderColor: (ctx) => {
+                        const y0 = ctx.p0.parsed.y;
+                        const y1 = ctx.p1.parsed.y;
+                        if (y0 >= 0 && y1 >= 0) return "#16a34a";
+                        if (y0 < 0 && y1 < 0) return "#dc2626";
+                        return y1 >= 0 ? "#16a34a" : "#dc2626";
+                    }
+                },
+                borderColor: (profitData[lastIdx] ?? 0) >= 0 ? "#16a34a" : "#dc2626",
+                pointRadius: (ctx) => {
+                    const i = ctx.dataIndex;
+                    if (filteredData.length <= 8) return 4;
+                    if (i === maxIdx || i === minIdx || i === lastIdx) return 4.5;
+                    return 0;
+                },
+                pointBackgroundColor: (ctx) => {
+                    const i = ctx.dataIndex;
+                    if (i === maxIdx) return "#16a34a";
+                    if (i === minIdx) return "#f59e0b";
+                    return "#ffffff";
+                },
+                pointBorderColor: (ctx) => {
+                    const i = ctx.dataIndex;
+                    if (i === maxIdx) return "#ffffff";
+                    if (i === minIdx) return "#ffffff";
+                    return (profitData[i] ?? 0) >= 0 ? "#16a34a" : "#dc2626";
+                },
+                pointBorderWidth: 2,
+                pointHoverRadius: 6.5,
+                pointHitRadius: 22,
+                backgroundColor: (context) => {
+                    const { ctx, chartArea, scales } = context.chart;
+                    if (!chartArea || !scales.y) return "rgba(22, 163, 74, 0.12)";
+                    const zeroPx = scales.y.getPixelForValue(0);
+                    const totalH = chartArea.bottom - chartArea.top;
+                    if (totalH <= 0) return "rgba(22, 163, 74, 0.12)";
+
+                    const zeroRatio = Math.max(0, Math.min(1, (zeroPx - chartArea.top) / totalH));
+                    const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                    gradient.addColorStop(0, "rgba(22, 163, 74, 0.22)");
+                    gradient.addColorStop(zeroRatio, "rgba(22, 163, 74, 0.02)");
+                    gradient.addColorStop(zeroRatio, "rgba(220, 38, 38, 0.02)");
+                    gradient.addColorStop(1, "rgba(220, 38, 38, 0.22)");
+                    return gradient;
+                },
+                fill: "origin",
+                tension: 0.28
+            }];
+        } else {
+            const asetSeries = filteredData.map(item => Number(item.jumlah_uang_aplikasi || 0));
+            const modalSeries = filteredData.map(item => Number(item.total_modal || 0));
+            const lastIdx = asetSeries.length - 1;
+
+            datasets = [
+                {
+                    label: "Nilai Aset",
+                    data: asetSeries,
+                    borderColor: "#1f86ff",
+                    borderWidth: 2.6,
+                    pointRadius: (ctx) => (filteredData.length <= 8 || ctx.dataIndex === lastIdx ? 4 : 0),
+                    pointBackgroundColor: "#1f86ff",
+                    pointBorderColor: "#ffffff",
+                    pointBorderWidth: 2,
+                    pointHoverRadius: 6,
+                    pointHitRadius: 22,
+                    backgroundColor: (context) => {
+                        const { ctx, chartArea } = context.chart;
+                        if (!chartArea) return "rgba(31, 134, 255, 0.12)";
+                        const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                        gradient.addColorStop(0, "rgba(31, 134, 255, 0.2)");
+                        gradient.addColorStop(1, "rgba(31, 134, 255, 0.0)");
+                        return gradient;
+                    },
+                    fill: true,
+                    tension: 0.28
+                },
+                {
+                    label: "Total Modal",
+                    data: modalSeries,
+                    borderColor: "#64748b",
+                    borderWidth: 2,
+                    borderDash: [6, 4],
+                    pointRadius: 0,
+                    pointHoverRadius: 5,
+                    pointBackgroundColor: "#64748b",
+                    pointBorderColor: "#ffffff",
+                    pointBorderWidth: 2,
+                    fill: false,
+                    tension: 0.1
+                }
+            ];
+        }
 
         if (goldChartInstance) {
             goldChartInstance.destroy();
@@ -1689,34 +2188,10 @@ body{
 
         goldChartInstance = new Chart(canvas, {
             type: "line",
+            plugins: [visualGuidesPlugin],
             data: {
                 labels,
-                datasets: [{
-                    label: "Profit",
-                    data: profitData,
-                    borderColor: lineColor,
-                    borderWidth: 2.5,
-                    pointRadius: filteredData.length <= 31 ? 3 : 0,
-                    pointHoverRadius: 6,
-                    pointBackgroundColor: "#ffffff",
-                    pointBorderColor: lineColor,
-                    pointBorderWidth: 2.5,
-                    backgroundColor: (context) => {
-                        const { ctx, chartArea } = context.chart;
-                        if (!chartArea) return isPositive ? "rgba(22,163,74,.12)" : "rgba(220,38,38,.12)";
-                        const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-                        if (isPositive) {
-                            gradient.addColorStop(0, "rgba(22, 163, 74, 0.22)");
-                            gradient.addColorStop(1, "rgba(22, 163, 74, 0.0)");
-                        } else {
-                            gradient.addColorStop(0, "rgba(220, 38, 38, 0.22)");
-                            gradient.addColorStop(1, "rgba(220, 38, 38, 0.0)");
-                        }
-                        return gradient;
-                    },
-                    fill: true,
-                    tension: 0.35
-                }]
+                datasets
             },
             options: {
                 responsive: true,
@@ -1725,21 +2200,57 @@ body{
                     mode: "index",
                     intersect: false
                 },
+                onHover: (event, elements) => {
+                    if (elements && elements.length > 0) {
+                        updateReadoutForIndex(elements[0].index);
+                    }
+                },
                 plugins: {
                     legend: {
                         display: false
                     },
                     tooltip: {
+                        enabled: window.innerWidth > 768,
                         backgroundColor: "#0f172a",
                         titleColor: "#94a3b8",
                         bodyColor: "#ffffff",
-                        titleFont: { family: "Poppins", size: 12, weight: "500" },
-                        bodyFont: { family: "Poppins", size: 13.5, weight: "600" },
-                        padding: 12,
+                        footerColor: "#cbd5e1",
+                        titleFont: { family: "Poppins", size: 11.5, weight: "500" },
+                        bodyFont: { family: "Poppins", size: 13, weight: "700" },
+                        footerFont: { family: "Poppins", size: 11, weight: "400" },
+                        padding: 11,
                         cornerRadius: 10,
-                        displayColors: false,
+                        displayColors: mode === "aset",
                         callbacks: {
-                            label: (context) => "Profit: " + formatRupiah(context.parsed.y)
+                            title: (items) => {
+                                if (!items.length) return "";
+                                const item = filteredData[items[0].dataIndex];
+                                return new Date(item.tanggal_aset).toLocaleDateString("id-ID", {
+                                    day: "numeric",
+                                    month: "long",
+                                    year: "numeric"
+                                });
+                            },
+                            label: (context) => {
+                                const val = Number(context.parsed.y || 0);
+                                if (mode === "profit") {
+                                    return "Profit: " + (val > 0 ? "+" : "") + formatRupiah(val);
+                                }
+                                return `${context.dataset.label}: ${formatRupiah(val)}`;
+                            },
+                            afterBody: (items) => {
+                                if (!items.length) return [];
+                                const idx = items[0].dataIndex;
+                                const item = filteredData[idx];
+                                if (mode === "profit") {
+                                    return [
+                                        `Nilai Aset: ${formatRupiah(item.jumlah_uang_aplikasi)}`,
+                                        `Total Modal: ${formatRupiah(item.total_modal)}`
+                                    ];
+                                }
+                                const p = Number(item.untung_rugi || 0);
+                                return [`Selisih Profit: ${p > 0 ? "+" : ""}${formatRupiah(p)}`];
+                            }
                         }
                     }
                 },
@@ -1748,10 +2259,15 @@ body{
                         grid: {
                             display: false
                         },
+                        border: {
+                            display: false
+                        },
                         ticks: {
                             color: "#64748b",
-                            font: { family: "Poppins", size: 11.5 },
-                            maxRotation: 0
+                            font: { family: "Poppins", size: 11 },
+                            maxRotation: 0,
+                            autoSkip: true,
+                            maxTicksLimit: window.innerWidth <= 768 ? 5 : 8
                         }
                     },
                     y: {
@@ -1759,18 +2275,34 @@ body{
                             display: false
                         },
                         grid: {
-                            color: "#f1f5f9"
+                            color: (ctx) => (ctx.tick && ctx.tick.value === 0 ? "#64748b" : "#f1f5f9"),
+                            lineWidth: (ctx) => (ctx.tick && ctx.tick.value === 0 ? 1.5 : 1),
+                            tickBorderDash: [4, 4]
                         },
                         ticks: {
                             color: "#64748b",
-                            font: { family: "Poppins", size: 11.5 },
-                            callback: value => formatRupiah(value)
+                            font: { family: "Poppins", size: 11 },
+                            maxTicksLimit: 5,
+                            callback: value => formatRupiahShort(value)
                         }
                     }
                 }
             }
         });
     }
+
+    // Kembalikan readout atas ke posisi terbaru saat jari / kursor keluar dari grafik
+    chartBox.addEventListener("mouseleave", () => {
+        if (currentFilteredData.length) {
+            updateReadoutForIndex(currentFilteredData.length - 1);
+        }
+    });
+
+    chartBox.addEventListener("touchend", () => {
+        if (currentFilteredData.length) {
+            updateReadoutForIndex(currentFilteredData.length - 1);
+        }
+    });
 
     async function initAsetDashboard() {
         try {
@@ -1827,21 +2359,30 @@ body{
             }
 
             updateTargetSimulation();
-
-            const activeBtn = document.querySelector(".filter button.active");
-            renderChart(activeBtn ? activeBtn.dataset.filter : "30");
+            renderChart(activeChartFilter, activeChartMode);
         } catch (err) {
             console.error(err);
             document.getElementById("tanggalSaldo").innerText = "-";
         }
     }
 
+    // Switch Mode Grafik (Profit/Rugi vs Aset vs Modal)
+    const modeButtons = document.querySelectorAll(".mode-btn");
+    modeButtons.forEach(button => {
+        button.addEventListener("click", () => {
+            modeButtons.forEach(btn => btn.classList.remove("active"));
+            button.classList.add("active");
+            renderChart(activeChartFilter, button.dataset.mode);
+        });
+    });
+
+    // Switch Filter Rentang Waktu
     const filterButtons = document.querySelectorAll(".filter button");
     filterButtons.forEach(button => {
         button.addEventListener("click", () => {
             filterButtons.forEach(btn => btn.classList.remove("active"));
             button.classList.add("active");
-            renderChart(button.dataset.filter);
+            renderChart(button.dataset.filter, activeChartMode);
         });
     });
 
