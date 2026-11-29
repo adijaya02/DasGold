@@ -1,5 +1,51 @@
+// Ubah angka ini sesuai batas jam idle yang diinginkan (contoh: 2 = 2 jam)
+const IDLE_TIMEOUT_HOURS = 1;
+const IDLE_TIMEOUT_MS = IDLE_TIMEOUT_HOURS * 60 * 60 * 1000;
+const ACTIVITY_THROTTLE_MS = 15 * 1000;
+const IDLE_CHECK_INTERVAL_MS = 30 * 1000;
+
 const SESSION_CACHE_KEY = "golddash_session_cache";
 const SESSION_CACHE_TTL = 5 * 60 * 1000;
+const LAST_ACTIVITY_KEY = "golddash_last_activity";
+
+let lastActivityWrite = 0;
+let isLoggingOut = false;
+
+function getLastActivity() {
+    try {
+        const raw = localStorage.getItem(LAST_ACTIVITY_KEY);
+        const ts = Number(raw);
+        return Number.isFinite(ts) && ts > 0 ? ts : 0;
+    } catch {
+        return 0;
+    }
+}
+
+function isIdleExpired() {
+    const lastTs = getLastActivity();
+    if (!lastTs) return false;
+    return Date.now() - lastTs > IDLE_TIMEOUT_MS;
+}
+
+function touchActivity(force = false) {
+    if (isLoggingOut) return;
+
+    const now = Date.now();
+    if (!force && now - lastActivityWrite < ACTIVITY_THROTTLE_MS) {
+        return;
+    }
+
+    lastActivityWrite = now;
+    try {
+        localStorage.setItem(LAST_ACTIVITY_KEY, String(now));
+    } catch {}
+}
+
+function clearActivityStorage() {
+    try {
+        localStorage.removeItem(LAST_ACTIVITY_KEY);
+    } catch {}
+}
 
 function getCachedSession() {
     try {
@@ -52,8 +98,63 @@ function onDomReady(callback) {
     }
 }
 
+function checkIdleTimeout() {
+    if (isLoggingOut) return;
+    if (isIdleExpired()) {
+        handleLogout(null, "idle");
+    }
+}
+
+function initIdleWatcher() {
+    const activityEvents = [
+        "mousemove",
+        "mousedown",
+        "keydown",
+        "scroll",
+        "touchstart",
+        "click"
+    ];
+
+    activityEvents.forEach((eventName) => {
+        window.addEventListener(eventName, () => {
+            if (isIdleExpired()) {
+                handleLogout(null, "idle");
+                return;
+            }
+            touchActivity(false);
+        }, { passive: true });
+    });
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+            if (isIdleExpired()) {
+                handleLogout(null, "idle");
+            } else {
+                touchActivity(true);
+            }
+        }
+    });
+
+    window.addEventListener("storage", (e) => {
+        if (e.key === LAST_ACTIVITY_KEY && !e.newValue && !isLoggingOut) {
+            clearCachedSession();
+            window.location.replace("login.html?reason=idle");
+        }
+    });
+
+    setInterval(checkIdleTimeout, IDLE_CHECK_INTERVAL_MS);
+}
+
 (async function checkUserSession() {
     const currentPath = window.location.pathname.toLowerCase();
+    if (currentPath.includes("login")) return;
+
+    if (isIdleExpired()) {
+        document.documentElement.style.visibility = "hidden";
+        handleLogout(null, "idle");
+        return;
+    }
+
     const cached = getCachedSession();
 
     if (cached) {
@@ -61,10 +162,13 @@ function onDomReady(callback) {
             window.location.replace("dashboard.html");
             return;
         }
+        touchActivity(true);
         onDomReady(() => applyRolePermissions(cached.role));
     } else {
         document.documentElement.style.visibility = "hidden";
     }
+
+    initIdleWatcher();
 
     try {
         const res = await fetch(`/api/check-auth?t=${Date.now()}`, {
@@ -74,6 +178,7 @@ function onDomReady(callback) {
 
         if (!res.ok) {
             clearCachedSession();
+            clearActivityStorage();
             window.location.replace("login.html");
             return;
         }
@@ -81,6 +186,7 @@ function onDomReady(callback) {
         const data = await res.json();
         const role = data.role || "viewer";
         setCachedSession(role);
+        touchActivity(true);
 
         if (role !== "admin" && currentPath.includes("investasi")) {
             window.location.replace("dashboard.html");
@@ -95,26 +201,32 @@ function onDomReady(callback) {
         console.error("Auth check failed:", err);
         if (!cached) {
             clearCachedSession();
+            clearActivityStorage();
             window.location.replace("login.html");
         }
     }
 })();
 
-let isLoggingOut = false;
-
-async function handleLogout(e) {
+async function handleLogout(e, reason = "manual") {
     if (e) e.preventDefault();
     if (isLoggingOut) return;
     isLoggingOut = true;
 
     clearCachedSession();
+    clearActivityStorage();
 
-    const overlay = document.createElement("div");
-    overlay.style.cssText =
-        "position:fixed;inset:0;background:#04264a;color:#fff;display:flex;align-items:center;justify-content:center;font-family:Poppins,sans-serif;font-size:15px;z-index:99999;opacity:0;transition:opacity .15s ease;";
-    overlay.textContent = "Keluar dari akun...";
-    document.body.appendChild(overlay);
-    requestAnimationFrame(() => (overlay.style.opacity = "1"));
+    onDomReady(() => {
+        if (!document.body) return;
+        const overlay = document.createElement("div");
+        overlay.style.cssText =
+            "position:fixed;inset:0;background:#04264a;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-family:Poppins,sans-serif;font-size:15px;z-index:99999;opacity:0;transition:opacity .15s ease;";
+        overlay.textContent =
+            reason === "idle"
+                ? "Sesi berakhir karena lama tidak ada aktivitas..."
+                : "Keluar dari akun...";
+        document.body.appendChild(overlay);
+        requestAnimationFrame(() => (overlay.style.opacity = "1"));
+    });
 
     try {
         sessionStorage.setItem("just_logged_out", "1");
@@ -126,7 +238,9 @@ async function handleLogout(e) {
     } catch (err) {
         console.error("Logout error:", err);
     } finally {
-        window.location.replace("login.html?logout=1");
+        const targetUrl =
+            reason === "idle" ? "login.html?reason=idle" : "login.html?logout=1";
+        window.location.replace(targetUrl);
     }
 }
 
@@ -145,6 +259,6 @@ document.addEventListener("click", (e) => {
         text === "keluar";
 
     if (isLogoutTrigger) {
-        handleLogout(e);
+        handleLogout(e, "manual");
     }
 });
