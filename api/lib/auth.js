@@ -41,14 +41,16 @@ export async function verifyCredentials(loginInput, password) {
     const supabaseUrl =
         process.env.SUPABASE_URL || "https://zasjkgrmcvigblpyqsff.supabase.co";
 
-    const cleanInput = String(loginInput).trim();
+    const cleanInput = String(loginInput || "").trim();
+    if (!cleanInput || !password) return null;
+
     const isNumericId = /^\d+$/.test(cleanInput);
 
+    // Gunakan eq (exact match, tanpa wildcard & case-sensitive)
     const filter = isNumericId
-        ? `or=(id.eq.${cleanInput},user_name.ilike.${encodeURIComponent(cleanInput)})`
-        : `user_name.ilike.${encodeURIComponent(cleanInput)}`;
+        ? `or=(id.eq.${cleanInput},user_name.eq.${encodeURIComponent(cleanInput)})`
+        : `user_name.eq.${encodeURIComponent(cleanInput)}`;
 
-    // Tanpa limit=1 agar tetap bisa mencocokkan jika ada user_name yang sama
     const url = `${supabaseUrl}/rest/v1/user?${filter}&select=id,user_name,password,role&order=id.asc`;
 
     const response = await fetch(url, {
@@ -65,12 +67,21 @@ export async function verifyCredentials(loginInput, password) {
     }
 
     if (!Array.isArray(data) || data.length === 0) {
-        throw new Error("ID atau username tidak ditemukan di database");
+        return null;
     }
 
-    const matchedUser = data.find((u) => checkPassword(password, u.password));
+    // Pastikan ID/username DAN password benar-benar cocok secara identik
+    const matchedUser = data.find((u) => {
+        const idMatch = isNumericId && safeEqual(String(u.id), cleanInput);
+        const nameMatch =
+            Boolean(u.user_name) &&
+            safeEqual(String(u.user_name).trim(), cleanInput);
+
+        return (idMatch || nameMatch) && checkPassword(password, u.password);
+    });
+
     if (!matchedUser) {
-        throw new Error("Password yang Anda masukkan salah");
+        return null;
     }
 
     return {
