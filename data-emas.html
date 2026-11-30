@@ -58,6 +58,7 @@ body{
     height:100vh;
     height:100dvh;
 }
+
 /* =====================================================
    SIDEBAR
 ===================================================== */
@@ -304,10 +305,10 @@ body{
 .table-container{
     flex:1;
     min-height:0;
-    margin:24px 28px;
+    margin:20px 28px;
     background:var(--bg-card);
     border-radius:20px;
-    padding:24px;
+    padding:22px 24px;
     border:1px solid var(--border-light);
     box-shadow:0 4px 20px rgba(15,23,42,.035);
     display:flex;
@@ -319,11 +320,11 @@ body{
     display:flex;
     justify-content:space-between;
     align-items:center;
-    margin-bottom:18px;
-    padding-bottom:16px;
+    margin-bottom:14px;
+    padding-bottom:14px;
     border-bottom:1px solid #f1f5f9;
     flex-wrap:wrap;
-    gap:14px;
+    gap:12px;
     flex-shrink:0;
 }
 
@@ -331,6 +332,7 @@ body{
     display:flex;
     align-items:center;
     gap:10px;
+    flex-wrap:wrap;
 }
 
 .title-dot{
@@ -355,6 +357,158 @@ body{
     border:1px solid #dbeafe;
     padding:3px 10px;
     border-radius:20px;
+}
+
+/* =====================================================
+   PERIOD SUMMARY STRIP
+===================================================== */
+.period-summary{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:12px;
+    margin-bottom:14px;
+    flex-shrink:0;
+}
+
+.ps-card{
+    background:#f8fafc;
+    border:1px solid var(--border-light);
+    border-radius:13px;
+    padding:10px 14px;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    min-width:0;
+}
+
+.ps-label{
+    font-size:11.5px;
+    font-weight:500;
+    color:var(--text-secondary);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.ps-value{
+    font-size:15px;
+    font-weight:700;
+    color:var(--text-primary);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.ps-sub{
+    font-size:11px;
+    font-weight:500;
+    color:var(--text-muted);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.ps-value.up,
+.ps-sub.up{
+    color:var(--green-text);
+}
+
+.ps-value.down,
+.ps-sub.down{
+    color:var(--red-text);
+}
+
+.ps-value.gold{
+    color:#b45309;
+}
+
+/* =====================================================
+   TOOLBAR (FILTER & EXPORT)
+===================================================== */
+.table-toolbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:14px;
+    flex-shrink:0;
+    flex-wrap:wrap;
+}
+
+.filter-pills{
+    display:inline-flex;
+    gap:4px;
+    background:#f1f5f9;
+    padding:4px;
+    border-radius:11px;
+    border:1px solid var(--border-light);
+}
+
+.filter-pill-btn{
+    border:none;
+    background:transparent;
+    color:var(--text-secondary);
+    padding:6px 12px;
+    border-radius:8px;
+    font-size:12.5px;
+    font-weight:600;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    transition:all .2s ease;
+    white-space:nowrap;
+}
+
+.filter-pill-btn:hover{
+    color:var(--text-primary);
+}
+
+.filter-pill-btn.active{
+    background:#ffffff;
+    color:var(--accent-blue);
+    box-shadow:0 2px 6px rgba(15,23,42,.07);
+}
+
+.pill-count{
+    font-size:11px;
+    font-weight:700;
+    padding:1px 6px;
+    border-radius:10px;
+    background:#e2e8f0;
+    color:var(--text-secondary);
+}
+
+.filter-pill-btn.active .pill-count{
+    background:#dbeafe;
+    color:var(--accent-blue);
+}
+
+.export-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    background:#f8fafc;
+    color:var(--navy-main);
+    border:1px solid var(--border-light);
+    padding:7px 13px;
+    border-radius:10px;
+    font-size:12.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:all .2s ease;
+    white-space:nowrap;
+}
+
+.export-btn:hover:not(:disabled){
+    background:var(--navy-main);
+    color:#ffffff;
+    border-color:var(--navy-main);
+}
+
+.export-btn:disabled{
+    opacity:.45;
+    cursor:not-allowed;
 }
 
 /* =====================================================
@@ -446,7 +600,7 @@ body{
     position:absolute;
     top:calc(100% + 10px);
     right:0;
-    width:330px;
+    width:335px;
     background:#ffffff;
     border-radius:16px;
     box-shadow:0 18px 40px rgba(2,24,48,.16);
@@ -571,6 +725,12 @@ body{
     background:var(--accent-blue);
 }
 
+.calendar-day.has-buy::after{
+    background:var(--accent-gold);
+    width:6px;
+    height:6px;
+}
+
 .calendar-day.selected{
     background:var(--accent-blue);
     color:#ffffff;
@@ -592,19 +752,54 @@ body{
     justify-content:space-between;
     align-items:center;
     gap:8px;
+    flex-wrap:wrap;
 }
 
-.calendar-info{
-    font-size:11.5px;
-    color:var(--text-secondary);
+.calendar-legend{
     display:flex;
     align-items:center;
-    gap:5px;
+    gap:10px;
+    font-size:11px;
+    color:var(--text-secondary);
 }
 
-.calendar-info span{
+.calendar-legend-item{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+}
+
+.dot-blue{
     color:var(--accent-blue);
     font-size:10px;
+}
+
+.dot-gold{
+    color:var(--accent-gold);
+    font-size:10px;
+}
+
+.calendar-actions{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+}
+
+.calendar-today-btn{
+    border:1px solid var(--border-light);
+    background:#f8fafc;
+    color:var(--navy-main);
+    border-radius:8px;
+    padding:6px 10px;
+    font-size:11.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.calendar-today-btn:hover{
+    border-color:var(--accent-blue);
+    color:var(--accent-blue);
 }
 
 .calendar-all-btn{
@@ -612,7 +807,7 @@ body{
     background:var(--navy-main);
     color:#fff;
     border-radius:8px;
-    padding:7px 12px;
+    padding:6px 11px;
     font-size:11.5px;
     font-weight:600;
     cursor:pointer;
@@ -646,7 +841,7 @@ body{
     background:#f8fafc;
     color:var(--text-secondary);
     z-index:10;
-    padding:13px 16px;
+    padding:12px 15px;
     text-align:right;
     font-size:12px;
     font-weight:700;
@@ -658,7 +853,7 @@ body{
 
 .history-table thead th:first-child{
     text-align:center;
-    width:56px;
+    width:54px;
 }
 
 .history-table thead th:nth-child(2){
@@ -670,8 +865,38 @@ body{
     box-shadow:2px 0 6px rgba(15,23,42,.04);
 }
 
+.sortable{
+    cursor:pointer;
+    user-select:none;
+    transition:color .2s, background .2s;
+}
+
+.sortable:hover{
+    background:#f1f5f9 !important;
+    color:var(--accent-blue);
+}
+
+.sort-pill{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    margin-left:5px;
+    width:18px;
+    height:18px;
+    border-radius:5px;
+    background:#e2e8f0;
+    color:var(--text-secondary);
+    font-size:10px;
+    transition:.2s;
+}
+
+.sortable:hover .sort-pill{
+    background:#dbeafe;
+    color:var(--accent-blue);
+}
+
 .history-table tbody td{
-    padding:13px 16px;
+    padding:12px 15px;
     background:#ffffff;
     border-bottom:1px solid #f1f5f9;
     text-align:right;
@@ -707,8 +932,34 @@ body{
     background:#f8fafc;
 }
 
+.history-table tbody tr.buy-row td,
+.history-table tbody tr.buy-row td:nth-child(2){
+    background:#fafcff;
+}
+
+.history-table tbody tr.buy-row:hover td,
+.history-table tbody tr.buy-row:hover td:nth-child(2){
+    background:#f0f7ff;
+}
+
 .bold-cell{
     font-weight:600;
+}
+
+.muted-cell{
+    color:var(--text-muted) !important;
+}
+
+.buy-gram-pill{
+    display:inline-flex;
+    align-items:center;
+    padding:3px 9px;
+    border-radius:7px;
+    font-size:12.5px;
+    font-weight:700;
+    background:#eff6ff;
+    color:var(--accent-blue);
+    border:1px solid #dbeafe;
 }
 
 .status-cell{
@@ -727,9 +978,10 @@ body{
     display:inline-flex;
     align-items:center;
     justify-content:flex-end;
+    gap:5px;
     padding:4px 10px;
     border-radius:8px;
-    font-size:13px;
+    font-size:12.5px;
     font-weight:600;
 }
 
@@ -765,6 +1017,15 @@ body{
 }
 
 /* =====================================================
+   TABLET
+===================================================== */
+@media (max-width: 1100px){
+    .period-summary{
+        grid-template-columns:repeat(2, 1fr);
+    }
+}
+
+/* =====================================================
    MOBILE
 ===================================================== */
 @media (max-width:768px){
@@ -773,7 +1034,7 @@ body{
         height:100vh;
         height:100dvh;
     }
-    
+
     .dashboard{
         flex-direction:column;
     }
@@ -801,7 +1062,7 @@ body{
     }
 
     .topbar{
-        height:66px;
+        height:64px;
         padding:0 16px;
     }
 
@@ -813,10 +1074,54 @@ body{
         display:none;
     }
 
-   .table-container{
-        margin:12px 12px calc(14px + env(safe-area-inset-bottom, 0px));
-        padding:14px;
+    .table-container{
+        margin:10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+        padding:12px 14px;
         border-radius:16px;
+    }
+
+    .table-header{
+        margin-bottom:10px;
+        padding-bottom:10px;
+        gap:10px;
+    }
+
+    .period-summary{
+        grid-template-columns:repeat(2, 1fr);
+        gap:8px;
+        margin-bottom:10px;
+    }
+
+    .ps-card{
+        padding:7px 10px;
+        border-radius:10px;
+    }
+
+    .ps-label{
+        font-size:10.5px;
+    }
+
+    .ps-value{
+        font-size:13px;
+    }
+
+    .ps-sub{
+        font-size:10px;
+    }
+
+    .table-toolbar{
+        margin-bottom:10px;
+        gap:8px;
+    }
+
+    .filter-pill-btn{
+        padding:5px 9px;
+        font-size:11.5px;
+    }
+
+    .export-btn{
+        padding:6px 10px;
+        font-size:11.5px;
     }
 
     .month-nav{
@@ -828,9 +1133,9 @@ body{
 
     .month-btn{
         flex:0 0 auto;
-        width:44px;
-        min-width:44px;
-        height:38px;
+        width:42px;
+        min-width:42px;
+        height:36px;
         padding:0;
         border-radius:9px;
         display:flex;
@@ -844,7 +1149,7 @@ body{
 
     .mobile-text{
         display:inline;
-        font-size:18px;
+        font-size:17px;
         font-weight:700;
         line-height:1;
     }
@@ -857,7 +1162,7 @@ body{
     .month-label-btn{
         width:100%;
         min-width:0;
-        padding:8px 10px;
+        padding:7px 10px;
         font-size:13px;
         white-space:nowrap;
         overflow:hidden;
@@ -866,25 +1171,25 @@ body{
 
     .calendar-popup{
         position:fixed;
-        top:130px;
+        top:125px;
         left:50%;
         right:auto;
         transform:translateX(-50%);
         width:calc(100vw - 28px);
         max-width:360px;
-        max-height:calc(100vh - 150px);
+        max-height:calc(100vh - 145px);
         overflow-y:auto;
         padding:14px;
     }
 
     .calendar-day{
-        height:40px;
+        height:38px;
         font-size:13px;
     }
 
     .history-table thead th,
     .history-table tbody td{
-        padding:11px 12px;
+        padding:10px 11px;
         font-size:12.5px;
     }
 }
@@ -899,6 +1204,10 @@ body{
 
     .logout-btn{
         padding:9px 11px;
+    }
+
+    .export-btn span{
+        display:none;
     }
 }
 </style>
@@ -1054,13 +1363,19 @@ body{
                             <div id="calendarDays" class="calendar-days"></div>
 
                             <div class="calendar-footer">
-                                <div id="calendarInfo" class="calendar-info">
-                                    <span>●</span> Memiliki data
+                                <div class="calendar-legend">
+                                    <span class="calendar-legend-item"><span class="dot-blue">●</span> Harian</span>
+                                    <span class="calendar-legend-item"><span class="dot-gold">●</span> Beli</span>
                                 </div>
 
-                                <button type="button" id="showAllMonth" class="calendar-all-btn">
-                                    Semua tanggal
-                                </button>
+                                <div class="calendar-actions">
+                                    <button type="button" id="jumpCurrentMonth" class="calendar-today-btn">
+                                        Bulan Ini
+                                    </button>
+                                    <button type="button" id="showAllMonth" class="calendar-all-btn">
+                                        Semua tanggal
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1072,20 +1387,94 @@ body{
                 </div>
             </div>
 
+            <!-- RINGKASAN PERIODE AKTIF -->
+            <div class="period-summary">
+                <div class="ps-card">
+                    <span class="ps-label">Total Aset Akhir</span>
+                    <strong class="ps-value gold num-tabular" id="sumTotalAset">-</strong>
+                    <span class="ps-sub num-tabular" id="sumTotalModal">Modal: -</span>
+                </div>
+                <div class="ps-card">
+                    <span class="ps-label">Pembelian Periode Ini</span>
+                    <strong class="ps-value num-tabular" id="sumPeriodGram">-</strong>
+                    <span class="ps-sub num-tabular" id="sumPeriodBiaya">-</span>
+                </div>
+                <div class="ps-card">
+                    <span class="ps-label">Rata-Rata Modal (/ 0,01 gr)</span>
+                    <strong class="ps-value num-tabular" id="sumAvgModal">-</strong>
+                    <span class="ps-sub num-tabular" id="sumLastJual">Harga Jual: -</span>
+                </div>
+                <div class="ps-card">
+                    <span class="ps-label">Untung / Rugi Akhir</span>
+                    <strong class="ps-value num-tabular" id="sumProfitLoss">-</strong>
+                    <span class="ps-sub num-tabular" id="sumNilaiAplikasi">Nilai Aplikasi: -</span>
+                </div>
+            </div>
+
+            <!-- TOOLBAR FILTER & EXPORT -->
+            <div class="table-toolbar">
+                <div class="filter-pills" role="tablist" aria-label="Filter Catatan Aset">
+                    <button type="button" class="filter-pill-btn active" data-txfilter="all">
+                        <span>Semua Catatan</span>
+                        <span class="pill-count num-tabular" id="countAllTx">0</span>
+                    </button>
+                    <button type="button" class="filter-pill-btn" data-txfilter="buy">
+                        <span>Hari Beli Saja</span>
+                        <span class="pill-count num-tabular" id="countBuyTx">0</span>
+                    </button>
+                </div>
+
+                <button type="button" id="exportCsvBtn" class="export-btn" title="Unduh data periode ini ke CSV" disabled>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>Export CSV</span>
+                </button>
+            </div>
+
             <div class="table-wrapper">
                 <table class="history-table">
                     <thead>
                         <tr>
                             <th>No</th>
-                            <th>Hari / Tanggal</th>
-                            <th>Harga Beli</th>
-                            <th>Biaya Pembelian</th>
-                            <th>Total Modal</th>
-                            <th>Aset</th>
-                            <th>Total Aset</th>
-                            <th>Harga Jual</th>
-                            <th>Jumlah Uang di Aplikasi</th>
-                            <th>Untung / Rugi</th>
+                            <th class="sortable" onclick="sortTable('tanggal_aset')">
+                                Hari / Tanggal
+                                <span class="sort-pill" id="icon-tanggal_aset">▼</span>
+                            </th>
+                            <th class="sortable" onclick="sortTable('harga_beli')">
+                                Harga Beli
+                                <span class="sort-pill" id="icon-harga_beli">↕</span>
+                            </th>
+                            <th class="sortable" onclick="sortTable('biaya_pembelian')">
+                                Biaya Pembelian
+                                <span class="sort-pill" id="icon-biaya_pembelian">↕</span>
+                            </th>
+                            <th class="sortable" onclick="sortTable('total_modal')">
+                                Total Modal
+                                <span class="sort-pill" id="icon-total_modal">↕</span>
+                            </th>
+                            <th class="sortable" onclick="sortTable('aset')">
+                                Aset
+                                <span class="sort-pill" id="icon-aset">↕</span>
+                            </th>
+                            <th class="sortable" onclick="sortTable('total_aset')">
+                                Total Aset
+                                <span class="sort-pill" id="icon-total_aset">↕</span>
+                            </th>
+                            <th class="sortable" onclick="sortTable('harga_jual')">
+                                Harga Jual
+                                <span class="sort-pill" id="icon-harga_jual">↕</span>
+                            </th>
+                            <th class="sortable" onclick="sortTable('jumlah_uang_aplikasi')">
+                                Jumlah Uang di Aplikasi
+                                <span class="sort-pill" id="icon-jumlah_uang_aplikasi">↕</span>
+                            </th>
+                            <th class="sortable" onclick="sortTable('untung_rugi')">
+                                Untung / Rugi
+                                <span class="sort-pill" id="icon-untung_rugi">↕</span>
+                            </th>
                         </tr>
                     </thead>
                     <tbody id="tableBody">
@@ -1156,6 +1545,9 @@ body{
     let filteredData = [];
     let currentOffset = 0;
     let selectedDateKey = null;
+    let txFilterMode = "all";
+    let sortColumn = "tanggal_aset";
+    let sortDirection = "desc";
 
     const prevMonthBtn = document.getElementById("prevMonth");
     const nextMonthBtn = document.getElementById("nextMonth");
@@ -1166,7 +1558,9 @@ body{
     const calendarDays = document.getElementById("calendarDays");
     const calendarPrev = document.getElementById("calendarPrev");
     const calendarNext = document.getElementById("calendarNext");
+    const jumpCurrentMonth = document.getElementById("jumpCurrentMonth");
     const showAllMonth = document.getElementById("showAllMonth");
+    const exportCsvBtn = document.getElementById("exportCsvBtn");
 
     /* =====================================================
        HELPERS
@@ -1212,6 +1606,10 @@ body{
         return new Date(today.getFullYear(), today.getMonth() - currentOffset, 1);
     }
 
+    function isPurchaseRow(item) {
+        return (Number(item.aset) || 0) > 0 || (Number(item.biaya_pembelian) || 0) > 0;
+    }
+
     /* =====================================================
        UPDATE LABEL & TOMBOL NAVIGASI
     ===================================================== */
@@ -1221,6 +1619,7 @@ body{
 
         nextMonthBtn.disabled = isCurrentMonth;
         calendarNext.disabled = isCurrentMonth;
+        jumpCurrentMonth.style.display = (isCurrentMonth && !selectedDateKey) ? "none" : "inline-block";
 
         if (selectedDateKey) {
             const [year, month, day] = selectedDateKey.split("-").map(Number);
@@ -1241,12 +1640,115 @@ body{
     }
 
     /* =====================================================
+       SORTING & SUMMARY
+    ===================================================== */
+    function sortTable(column) {
+        if (sortColumn === column) {
+            sortDirection = sortDirection === "asc" ? "desc" : "asc";
+        } else {
+            sortColumn = column;
+            sortDirection = column === "tanggal_aset" ? "desc" : "desc";
+        }
+        updateSortIcons();
+        filterDataByMonth();
+    }
+
+    function updateSortIcons() {
+        const cols = [
+            "tanggal_aset",
+            "harga_beli",
+            "biaya_pembelian",
+            "total_modal",
+            "aset",
+            "total_aset",
+            "harga_jual",
+            "jumlah_uang_aplikasi",
+            "untung_rugi"
+        ];
+        cols.forEach(col => {
+            const el = document.getElementById("icon-" + col);
+            if (el) el.textContent = "↕";
+        });
+        const activeEl = document.getElementById("icon-" + sortColumn);
+        if (activeEl) {
+            activeEl.textContent = sortDirection === "asc" ? "▲" : "▼";
+        }
+    }
+
+    function updatePeriodSummary(basePeriodRecords) {
+        const sumTotalAsetEl = document.getElementById("sumTotalAset");
+        const sumTotalModalEl = document.getElementById("sumTotalModal");
+        const sumPeriodGramEl = document.getElementById("sumPeriodGram");
+        const sumPeriodBiayaEl = document.getElementById("sumPeriodBiaya");
+        const sumAvgModalEl = document.getElementById("sumAvgModal");
+        const sumLastJualEl = document.getElementById("sumLastJual");
+        const sumProfitLossEl = document.getElementById("sumProfitLoss");
+        const sumNilaiAplikasiEl = document.getElementById("sumNilaiAplikasi");
+
+        if (!basePeriodRecords.length) {
+            sumTotalAsetEl.textContent = "-";
+            sumTotalModalEl.textContent = "Modal: -";
+            sumPeriodGramEl.textContent = "-";
+            sumPeriodBiayaEl.textContent = "0 transaksi beli";
+            sumAvgModalEl.textContent = "-";
+            sumLastJualEl.textContent = "Harga Jual: -";
+            sumProfitLossEl.textContent = "-";
+            sumProfitLossEl.className = "ps-value num-tabular";
+            sumNilaiAplikasiEl.textContent = "Nilai Aplikasi: -";
+            return;
+        }
+
+        // Ambil baris terbaru secara kronologis di periode aktif
+        const latestRecord = [...basePeriodRecords].sort(
+            (a, b) => new Date(b.tanggal_aset).getTime() - new Date(a.tanggal_aset).getTime()
+        )[0];
+
+        const totalAset = Number(latestRecord.total_aset) || 0;
+        const totalModal = Number(latestRecord.total_modal) || 0;
+        const lastHargaJual = Number(latestRecord.harga_jual) || 0;
+        const nilaiAplikasi = Number(latestRecord.jumlah_uang_aplikasi) || 0;
+        const untungRugi = Number(latestRecord.untung_rugi) || 0;
+        const roiPct = totalModal > 0 ? (untungRugi / totalModal) * 100 : 0;
+
+        // Akumulasi pembelian di periode aktif
+        let addedGram = 0;
+        let addedBiaya = 0;
+        let buyDays = 0;
+        basePeriodRecords.forEach(item => {
+            const g = Number(item.aset) || 0;
+            const b = Number(item.biaya_pembelian) || 0;
+            if (g > 0 || b > 0) {
+                addedGram += g;
+                addedBiaya += b;
+                buyDays++;
+            }
+        });
+
+        // Harga modal rata-rata per 0,01 gram
+        const avgModalPer001 = totalAset > 0 ? totalModal / (totalAset * 100) : 0;
+
+        sumTotalAsetEl.textContent = `${formatGram(totalAset)} gr`;
+        sumTotalModalEl.textContent = `Modal: ${formatRupiah(totalModal)}`;
+
+        sumPeriodGramEl.textContent = addedGram > 0 ? `+${formatGram(addedGram)} gr` : "0,0000 gr";
+        sumPeriodBiayaEl.textContent = `${formatRupiah(addedBiaya)} (${buyDays}x beli)`;
+
+        sumAvgModalEl.textContent = avgModalPer001 > 0 ? formatRupiah(avgModalPer001) : "-";
+        sumLastJualEl.textContent = `Harga Jual: ${formatRupiah(lastHargaJual)}`;
+
+        const sign = roiPct > 0 ? "+" : "";
+        sumProfitLossEl.textContent = `${formatRupiah(untungRugi, true)} (${sign}${roiPct.toFixed(2).replace(".", ",")}%)`;
+        sumProfitLossEl.className = `ps-value num-tabular ${untungRugi >= 0 ? "up" : "down"}`;
+        sumNilaiAplikasiEl.textContent = `Nilai Aplikasi: ${formatRupiah(nilaiAplikasi)}`;
+    }
+
+    /* =====================================================
        FILTER & RENDER TABLE
     ===================================================== */
     function filterDataByMonth() {
         const { start, end } = getMonthRange();
 
-        filteredData = allData.filter(item => {
+        const basePeriodRecords = allData.filter(item => {
             const tanggal = new Date(item.tanggal_aset);
             if (tanggal < start || tanggal > end) return false;
             if (selectedDateKey) {
@@ -1255,7 +1757,28 @@ body{
             return true;
         });
 
-        filteredData.sort((a, b) => new Date(b.tanggal_aset) - new Date(a.tanggal_aset));
+        const buyRecords = basePeriodRecords.filter(isPurchaseRow);
+
+        document.getElementById("countAllTx").textContent = basePeriodRecords.length;
+        document.getElementById("countBuyTx").textContent = buyRecords.length;
+
+        updatePeriodSummary(basePeriodRecords);
+
+        const activeList = txFilterMode === "buy" ? buyRecords : basePeriodRecords;
+
+        filteredData = [...activeList].sort((a, b) => {
+            const valA = sortColumn === "tanggal_aset"
+                ? new Date(a.tanggal_aset).getTime()
+                : Number(a[sortColumn] || 0);
+            const valB = sortColumn === "tanggal_aset"
+                ? new Date(b.tanggal_aset).getTime()
+                : Number(b[sortColumn] || 0);
+
+            if (valA < valB) return sortDirection === "asc" ? -1 : 1;
+            if (valA > valB) return sortDirection === "asc" ? 1 : -1;
+            return 0;
+        });
+
         renderTable();
     }
 
@@ -1267,10 +1790,15 @@ body{
             countBadge.textContent = `${filteredData.length} data`;
         }
 
+        exportCsvBtn.disabled = filteredData.length === 0;
+
         if (filteredData.length === 0) {
+            const emptyMsg = txFilterMode === "buy"
+                ? "Tidak ada transaksi pembelian emas pada periode ini."
+                : "Tidak ada data aset pada periode ini.";
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="10" class="status-cell">Tidak ada data aset pada periode ini.</td>
+                    <td colspan="10" class="status-cell">${emptyMsg}</td>
                 </tr>
             `;
             return;
@@ -1278,26 +1806,105 @@ body{
 
         tbody.innerHTML = filteredData.map((item, index) => {
             const profitLoss = Number(item.untung_rugi || 0);
+            const totalModal = Number(item.total_modal || 0);
+            const plPct = totalModal > 0 ? (profitLoss / totalModal) * 100 : 0;
+            const sign = plPct > 0 ? "+" : "";
             const className = profitLoss >= 0 ? "profit" : "loss";
 
+            const isBuy = isPurchaseRow(item);
+            const biayaVal = Number(item.biaya_pembelian || 0);
+            const asetVal = Number(item.aset || 0);
+
+            const biayaHtml = biayaVal > 0
+                ? `<span class="bold-cell">${formatRupiah(biayaVal)}</span>`
+                : `<span class="muted-cell">Rp 0</span>`;
+
+            const asetHtml = asetVal > 0
+                ? `<span class="buy-gram-pill">+${formatGram(asetVal)} gr</span>`
+                : `<span class="muted-cell">0,0000 gr</span>`;
+
             return `
-                <tr>
+                <tr class="${isBuy ? "buy-row" : ""}">
                     <td class="num-tabular">${index + 1}</td>
                     <td>${formatTanggal(item.tanggal_aset)}</td>
                     <td class="num-tabular">${formatRupiah(item.harga_beli)}</td>
-                    <td class="num-tabular">${formatRupiah(item.biaya_pembelian)}</td>
+                    <td class="num-tabular">${biayaHtml}</td>
                     <td class="num-tabular bold-cell">${formatRupiah(item.total_modal)}</td>
-                    <td class="num-tabular">${formatGram(item.aset)} gr</td>
+                    <td class="num-tabular">${asetHtml}</td>
                     <td class="num-tabular bold-cell">${formatGram(item.total_aset)} gr</td>
                     <td class="num-tabular">${formatRupiah(item.harga_jual)}</td>
                     <td class="num-tabular bold-cell">${formatRupiah(item.jumlah_uang_aplikasi)}</td>
                     <td class="num-tabular">
-                        <span class="badge-pl ${className}">${formatRupiah(item.untung_rugi, true)}</span>
+                        <span class="badge-pl ${className}">
+                            <span>${formatRupiah(profitLoss, true)}</span>
+                            <span>(${sign}${plPct.toFixed(2).replace(".", ",")}%)</span>
+                        </span>
                     </td>
                 </tr>
             `;
         }).join("");
     }
+
+    /* =====================================================
+       FILTER PILLS & EXPORT CSV
+    ===================================================== */
+    document.querySelectorAll(".filter-pill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".filter-pill-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            txFilterMode = btn.dataset.txfilter;
+            filterDataByMonth();
+        });
+    });
+
+    exportCsvBtn.addEventListener("click", () => {
+        if (!filteredData.length) return;
+
+        const headers = [
+            "No",
+            "Tanggal",
+            "Harga Beli",
+            "Biaya Pembelian",
+            "Total Modal",
+            "Aset (gr)",
+            "Total Aset (gr)",
+            "Harga Jual",
+            "Jumlah Uang di Aplikasi",
+            "Untung / Rugi"
+        ];
+
+        const rows = filteredData.map((item, idx) => {
+            const tgl = new Date(item.tanggal_aset).toISOString().slice(0, 10);
+            return [
+                idx + 1,
+                tgl,
+                Math.round(Number(item.harga_beli) || 0),
+                Math.round(Number(item.biaya_pembelian) || 0),
+                Math.round(Number(item.total_modal) || 0),
+                (Number(item.aset) || 0).toFixed(4),
+                (Number(item.total_aset) || 0).toFixed(4),
+                Math.round(Number(item.harga_jual) || 0),
+                Math.round(Number(item.jumlah_uang_aplikasi) || 0),
+                Math.round(Number(item.untung_rugi) || 0)
+            ].join(",");
+        });
+
+        const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+
+        const selectedMonth = getSelectedMonthDate();
+        const ym = `${selectedMonth.getFullYear()}-${String(selectedMonth.getMonth() + 1).padStart(2, "0")}`;
+        const fileTag = selectedDateKey || ym;
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `GoldDash_Data_Emas_${fileTag}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    });
 
     /* =====================================================
        NAVIGASI BULAN
@@ -1333,6 +1940,15 @@ body{
         calendarPopup.classList.remove("show");
     });
 
+    jumpCurrentMonth.addEventListener("click", () => {
+        currentOffset = 0;
+        selectedDateKey = null;
+        updateMonthLabel();
+        filterDataByMonth();
+        renderCalendar();
+        calendarPopup.classList.remove("show");
+    });
+
     showAllMonth.addEventListener("click", () => {
         selectedDateKey = null;
         updateMonthLabel();
@@ -1358,10 +1974,15 @@ body{
         if (startDay < 0) startDay = 6;
 
         const datesWithData = new Set();
+        const datesWithBuy = new Set();
         allData.forEach(item => {
             const date = new Date(item.tanggal_aset);
             if (date.getFullYear() === year && date.getMonth() === month) {
-                datesWithData.add(getDateKey(date));
+                const key = getDateKey(date);
+                datesWithData.add(key);
+                if (isPurchaseRow(item)) {
+                    datesWithBuy.add(key);
+                }
             }
         });
 
@@ -1376,11 +1997,13 @@ body{
             const date = new Date(year, month, day);
             const dateKey = getDateKey(date);
             const hasData = datesWithData.has(dateKey);
+            const hasBuy = datesWithBuy.has(dateKey);
             const isToday = dateKey === todayKey;
             const isSelected = dateKey === selectedDateKey;
 
             let classes = "calendar-day";
             if (hasData) classes += " has-data";
+            if (hasBuy) classes += " has-buy";
             if (isToday) classes += " today";
             if (isSelected) classes += " selected";
 
@@ -1405,6 +2028,7 @@ body{
     ===================================================== */
     async function loadData() {
         updateMonthLabel();
+        updateSortIcons();
 
         try {
             const response = await fetch("/api/data-aset");
