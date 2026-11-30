@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
 :root{
@@ -24,6 +25,12 @@
     --text-secondary:#475569;
     --text-muted:#94a3b8;
     --border-light:#e2e8f0;
+    --green-text:#16a34a;
+    --green-bg:#f0fdf4;
+    --green-border:#bbf7d0;
+    --red-text:#dc2626;
+    --red-bg:#fef2f2;
+    --red-border:#fecaca;
 }
 
 *{
@@ -317,6 +324,8 @@ body{
     transition:transform .25s ease, box-shadow .25s ease;
     position:relative;
     overflow:hidden;
+    display:flex;
+    flex-direction:column;
 }
 
 .card:hover{
@@ -389,13 +398,72 @@ body{
     font-weight:500;
 }
 
+.price-meta{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:10px;
+    flex-wrap:wrap;
+    min-height:24px;
+}
+
+.change-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    font-size:11.5px;
+    font-weight:700;
+    padding:3px 9px;
+    border-radius:20px;
+    line-height:1.2;
+}
+
+.change-badge.up{
+    background:var(--green-bg);
+    color:var(--green-text);
+    border:1px solid var(--green-border);
+}
+
+.change-badge.down{
+    background:var(--red-bg);
+    color:var(--red-text);
+    border:1px solid var(--red-border);
+}
+
+.change-badge.neutral{
+    background:#f8fafc;
+    color:var(--text-secondary);
+    border:1px solid var(--border-light);
+}
+
+.compare-label{
+    font-size:11.5px;
+    color:var(--text-muted);
+    font-weight:500;
+}
+
+.card-sub-wrap{
+    margin-top:14px;
+    display:flex;
+    flex-direction:column;
+    flex:1;
+    justify-content:flex-end;
+}
+
 .card-sub{
-    margin-top:12px;
     padding-top:10px;
     border-top:1px dashed #e2e8f0;
     color:var(--text-secondary);
-    font-size:12.5px;
+    font-size:12px;
     display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+.card-sub-left{
+    display:inline-flex;
     align-items:center;
     gap:8px;
 }
@@ -413,6 +481,17 @@ body{
     font-weight:600;
     color:var(--text-primary);
     letter-spacing:0.3px;
+}
+
+.spread-pill{
+    font-size:11px;
+    font-weight:600;
+    color:#b45309;
+    background:#fffbeb;
+    border:1px solid #fde68a;
+    padding:2px 8px;
+    border-radius:6px;
+    white-space:nowrap;
 }
 
 /* Shimmer Skeleton */
@@ -433,6 +512,246 @@ body{
 }
 
 /* =====================================================
+   PRICE TREND CHART PANEL
+===================================================== */
+.panel{
+    margin-top:24px;
+    background:var(--bg-card);
+    border-radius:20px;
+    padding:26px;
+    border:1px solid var(--border-light);
+    box-shadow:0 4px 20px rgba(15,23,42,.035);
+}
+
+.panel-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:16px;
+    margin-bottom:18px;
+    padding-bottom:16px;
+    border-bottom:1px solid #f1f5f9;
+    flex-wrap:wrap;
+}
+
+.chart-mode-switch{
+    display:inline-flex;
+    gap:4px;
+    background:#f1f5f9;
+    padding:5px;
+    border-radius:12px;
+    border:1px solid #e2e8f0;
+}
+
+.mode-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    border:none;
+    background:transparent;
+    color:var(--text-secondary);
+    padding:8px 15px;
+    border-radius:9px;
+    font-size:13.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:all .2s ease;
+}
+
+.mode-btn:hover{
+    color:var(--text-primary);
+}
+
+.mode-btn.active{
+    background:#ffffff;
+    color:var(--navy-main);
+    box-shadow:0 2px 8px rgba(15,23,42,.08);
+}
+
+.mode-dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:var(--text-muted);
+    transition:.2s;
+}
+
+.mode-btn.active[data-mode="beli"] .mode-dot{
+    background:var(--accent-blue);
+    box-shadow:0 0 0 3px rgba(31,134,255,.18);
+}
+
+.mode-btn.active[data-mode="jual"] .mode-dot{
+    background:#16a34a;
+    box-shadow:0 0 0 3px rgba(22,163,74,.18);
+}
+
+.filter{
+    display:inline-flex;
+    gap:4px;
+    background:#f1f5f9;
+    padding:5px;
+    border-radius:12px;
+    border:1px solid #e2e8f0;
+}
+
+.filter button{
+    border:none;
+    background:transparent;
+    color:var(--text-secondary);
+    padding:7px 14px;
+    border-radius:9px;
+    font-size:13px;
+    font-weight:500;
+    cursor:pointer;
+    transition:all .2s ease;
+}
+
+.filter button:hover{
+    color:var(--text-primary);
+}
+
+.filter button.active{
+    background:#ffffff;
+    color:var(--accent-blue);
+    font-weight:600;
+    box-shadow:0 2px 8px rgba(15,23,42,.08);
+}
+
+.chart-readout{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+    padding-bottom:14px;
+    margin-bottom:14px;
+    border-bottom:1px dashed #e2e8f0;
+    flex-wrap:wrap;
+}
+
+.readout-left{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+}
+
+.readout-kicker{
+    font-size:12px;
+    font-weight:600;
+    color:var(--text-secondary);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+.readout-date{
+    font-weight:500;
+    color:var(--text-muted);
+}
+
+.readout-main-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.readout-value{
+    font-size:clamp(22px, 2vw, 28px);
+    font-weight:700;
+    color:var(--text-primary);
+    letter-spacing:-0.5px;
+    line-height:1.15;
+}
+
+.readout-badge{
+    font-size:12px;
+    font-weight:700;
+    padding:3px 10px;
+    border-radius:20px;
+    background:#f1f5f9;
+    color:var(--text-secondary);
+}
+
+.readout-badge.up{
+    background:var(--green-bg);
+    color:var(--green-text);
+    border:1px solid var(--green-border);
+}
+
+.readout-badge.down{
+    background:var(--red-bg);
+    color:var(--red-text);
+    border:1px solid var(--red-border);
+}
+
+.readout-right{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:6px;
+}
+
+.period-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:12px;
+    font-weight:600;
+    padding:5px 11px;
+    border-radius:10px;
+    background:#f8fafc;
+    border:1px solid var(--border-light);
+    color:var(--text-secondary);
+}
+
+.period-pill strong.up{
+    color:var(--green-text);
+}
+
+.period-pill strong.down{
+    color:var(--red-text);
+}
+
+.chart-legend-inline{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    font-size:11.5px;
+    font-weight:500;
+    color:var(--text-secondary);
+    flex-wrap:wrap;
+}
+
+.legend-item{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+}
+
+.legend-dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+}
+
+.legend-dot.peak{
+    background:#16a34a;
+}
+
+.legend-dot.trough{
+    background:#f59e0b;
+}
+
+.chart-box{
+    position:relative;
+    height:290px;
+    min-height:290px;
+    min-width:0;
+}
+
+/* =====================================================
    HISTORY TABLE CONTAINER
 ===================================================== */
 .table-container{
@@ -448,7 +767,7 @@ body{
     display:flex;
     justify-content:space-between;
     align-items:center;
-    margin-bottom:20px;
+    margin-bottom:18px;
     padding-bottom:18px;
     border-bottom:1px solid #f1f5f9;
     flex-wrap:wrap;
@@ -459,6 +778,7 @@ body{
     display:flex;
     align-items:center;
     gap:10px;
+    flex-wrap:wrap;
 }
 
 .title-dot{
@@ -531,6 +851,44 @@ body{
     text-align:center;
 }
 
+/* Ringkasan Statistik Bulan Aktif */
+.month-stats-strip{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:12px;
+    margin-bottom:18px;
+}
+
+.ms-item{
+    background:#f8fafc;
+    border:1px solid var(--border-light);
+    border-radius:12px;
+    padding:10px 14px;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+}
+
+.ms-label{
+    font-size:11.5px;
+    font-weight:500;
+    color:var(--text-secondary);
+}
+
+.ms-val{
+    font-size:14.5px;
+    font-weight:700;
+    color:var(--text-primary);
+}
+
+.ms-val.high{
+    color:var(--green-text);
+}
+
+.ms-val.low{
+    color:#d97706;
+}
+
 .table-responsive{
     width:100%;
     overflow-x:auto;
@@ -561,6 +919,7 @@ body{
     border-bottom:1px solid #f1f5f9;
     font-size:14px;
     color:var(--text-primary);
+    white-space:nowrap;
 }
 
 .history-table tbody tr:last-child td{
@@ -579,7 +938,7 @@ body{
     color:var(--text-muted);
     font-weight:600;
     font-size:13px;
-    width:60px;
+    width:56px;
 }
 
 .price-cell{
@@ -587,11 +946,47 @@ body{
     color:var(--text-primary);
 }
 
+.price-cell-wrap{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+}
+
+.delta-tag{
+    font-size:11px;
+    font-weight:700;
+    padding:2px 7px;
+    border-radius:6px;
+    line-height:1.2;
+}
+
+.delta-tag.up{
+    background:var(--green-bg);
+    color:var(--green-text);
+}
+
+.delta-tag.down{
+    background:var(--red-bg);
+    color:var(--red-text);
+}
+
+.delta-tag.flat{
+    background:#f1f5f9;
+    color:var(--text-muted);
+}
+
+.spread-cell{
+    font-size:12.5px;
+    font-weight:600;
+    color:#b45309;
+}
+
 .empty-row{
     text-align:center;
     padding:36px 20px !important;
     color:var(--text-secondary);
     font-size:14px;
+    white-space:normal !important;
 }
 
 .sortable{
@@ -659,6 +1054,7 @@ body{
         left:0;
         width:245px;
         height:100vh;
+        height:100dvh;
         z-index:1001;
         transform:translateX(-100%);
         transition:.3s ease;
@@ -692,12 +1088,8 @@ body{
     }
 
     .stats{
-        grid-template-columns:repeat(2,1fr);
+        grid-template-columns:1fr;
         gap:12px;
-    }
-
-    .stats .card:first-child{
-        grid-column:1 / -1;
     }
 
     .card{
@@ -705,17 +1097,75 @@ body{
     }
 
     .card-title{
-        font-size:12.5px;
+        font-size:13px;
     }
 
     .card-value{
-        font-size:21px;
+        font-size:22px;
+    }
+
+    .panel{
+        margin-top:16px;
+        padding:16px;
+        border-radius:16px;
+    }
+
+    .panel-header{
+        flex-direction:column;
+        align-items:stretch;
+        gap:12px;
+    }
+
+    .chart-mode-switch{
+        display:grid;
+        grid-template-columns:repeat(2, 1fr);
+    }
+
+    .mode-btn{
+        justify-content:center;
+        font-size:12.5px;
+        padding:8px 10px;
+    }
+
+    .filter{
+        width:100%;
+        display:grid;
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .filter button{
+        text-align:center;
+    }
+
+    .readout-right{
+        align-items:flex-start;
+    }
+
+    .chart-box{
+        height:235px;
+        min-height:235px;
     }
 
     .table-container{
         margin-top:16px;
         padding:16px;
         border-radius:16px;
+    }
+
+    .month-stats-strip{
+        gap:8px;
+    }
+
+    .ms-item{
+        padding:8px 10px;
+    }
+
+    .ms-label{
+        font-size:10.5px;
+    }
+
+    .ms-val{
+        font-size:12.5px;
     }
 
     .history-table th,
@@ -774,7 +1224,17 @@ body{
     }
 
     .card-value{
-        font-size:19px;
+        font-size:21px;
+    }
+
+    .month-stats-strip{
+        grid-template-columns:1fr;
+    }
+
+    .ms-item{
+        flex-direction:row;
+        justify-content:space-between;
+        align-items:center;
     }
 }
 
@@ -914,9 +1374,14 @@ body{
                         </div>
                     </div>
                     <div class="card-value" id="tanggal">-</div>
-                    <div class="card-sub">
-                        <span class="live-dot"></span>
-                        <span class="clock-text num-tabular" id="jam">-</span>
+                    <div class="card-sub-wrap">
+                        <div class="card-sub">
+                            <span class="card-sub-left">
+                                <span class="live-dot"></span>
+                                <span class="clock-text num-tabular" id="jam">-</span>
+                            </span>
+                            <span>WITA</span>
+                        </div>
                     </div>
                 </div>
 
@@ -934,7 +1399,15 @@ body{
                         <div class="card-value num-tabular" id="hargaBeli"><span class="skeleton"></span></div>
                         <span class="price-unit">/ 0,01 gr</span>
                     </div>
-                    <div class="card-sub">Harga pembelian emas terkini</div>
+                    <div class="price-meta">
+                        <span class="change-badge neutral num-tabular" id="beliChangeBadge">Memuat...</span>
+                        <span class="compare-label" id="beliCompareLabel"></span>
+                    </div>
+                    <div class="card-sub-wrap">
+                        <div class="card-sub">
+                            <span id="tanggalHargaBeli">Harga pembelian emas terkini</span>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="card">
@@ -951,16 +1424,78 @@ body{
                         <div class="card-value num-tabular" id="hargaJual"><span class="skeleton"></span></div>
                         <span class="price-unit">/ 0,01 gr</span>
                     </div>
-                    <div class="card-sub">Harga penjualan kembali terkini</div>
+                    <div class="price-meta">
+                        <span class="change-badge neutral num-tabular" id="jualChangeBadge">Memuat...</span>
+                        <span class="compare-label" id="jualCompareLabel"></span>
+                    </div>
+                    <div class="card-sub-wrap">
+                        <div class="card-sub">
+                            <span id="tanggalHargaJual">Harga penjualan kembali terkini</span>
+                            <span class="spread-pill num-tabular" id="spreadBadge">Spread: -</span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
+            <!-- PANEL GRAFIK HARGA EMAS -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="chart-mode-switch" role="tablist" aria-label="Jenis Grafik Harga">
+                        <button type="button" class="mode-btn active" data-mode="beli">
+                            <span class="mode-dot"></span>
+                            <span>Harga Beli</span>
+                        </button>
+                        <button type="button" class="mode-btn" data-mode="jual">
+                            <span class="mode-dot"></span>
+                            <span>Harga Jual</span>
+                        </button>
+                    </div>
+
+                    <div class="filter">
+                        <button type="button" data-filter="7">7 Hari</button>
+                        <button type="button" class="active" data-filter="30">30 Hari</button>
+                        <button type="button" data-filter="365">1 Tahun</button>
+                        <button type="button" data-filter="all">Semua Data</button>
+                    </div>
+                </div>
+
+                <div class="chart-readout">
+                    <div class="readout-left">
+                        <div class="readout-kicker">
+                            <span id="readoutTitle">Harga Beli / 0,01 gr</span>
+                            <span>•</span>
+                            <span class="readout-date" id="readoutDate">-</span>
+                        </div>
+                        <div class="readout-main-row">
+                            <div class="readout-value num-tabular" id="readoutValue">Rp 0</div>
+                            <span class="readout-badge num-tabular" id="readoutBadge">-</span>
+                        </div>
+                    </div>
+
+                    <div class="readout-right">
+                        <div class="period-pill num-tabular">
+                            <span>Perubahan Periode:</span>
+                            <strong id="chartDelta">-</strong>
+                        </div>
+                        <div class="chart-legend-inline">
+                            <span class="legend-item"><span class="legend-dot peak"></span>Tertinggi</span>
+                            <span class="legend-item"><span class="legend-dot trough"></span>Terendah</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-box" id="chartBox">
+                    <canvas id="priceChart"></canvas>
+                </div>
+            </div>
+
+            <!-- TABEL HISTORY HARGA EMAS -->
             <div class="table-container">
                 <div class="table-header">
                     <div class="table-title-wrap">
                         <span class="title-dot"></span>
                         <div class="table-title">History Harga Emas</div>
-                        <span class="record-badge num-tabular" id="recordCount">0 hari</span>
+                        <span class="record-badge num-tabular" id="recordCount">0 data</span>
                     </div>
 
                     <div class="month-nav">
@@ -975,6 +1510,21 @@ body{
                             <span class="desktop-text">Bulan Berikutnya →</span>
                             <span class="mobile-text">→</span>
                         </button>
+                    </div>
+                </div>
+
+                <div class="month-stats-strip">
+                    <div class="ms-item">
+                        <span class="ms-label">Tertinggi Bulan Ini (Beli)</span>
+                        <strong class="ms-val high num-tabular" id="monthHigh">-</strong>
+                    </div>
+                    <div class="ms-item">
+                        <span class="ms-label">Terendah Bulan Ini (Beli)</span>
+                        <strong class="ms-val low num-tabular" id="monthLow">-</strong>
+                    </div>
+                    <div class="ms-item">
+                        <span class="ms-label">Rata-Rata Bulan Ini (Beli)</span>
+                        <strong class="ms-val num-tabular" id="monthAvg">-</strong>
                     </div>
                 </div>
 
@@ -995,6 +1545,10 @@ body{
                                     Harga Jual
                                     <span class="sort-pill" id="icon-harga_jual">↕</span>
                                 </th>
+                                <th class="sortable" onclick="sortTable('spread')">
+                                    Spread
+                                    <span class="sort-pill" id="icon-spread">↕</span>
+                                </th>
                             </tr>
                         </thead>
 
@@ -1010,36 +1564,76 @@ body{
 </div>
 
 <script>
-    function formatRupiah(n) {
-        return "Rp " + (Number(n) || 0).toLocaleString("id-ID");
+    function formatRupiah(n, round = true) {
+        const num = Number(n) || 0;
+        const val = round ? Math.round(num) : num;
+        if (val < 0) {
+            return "-Rp " + Math.abs(val).toLocaleString("id-ID");
+        }
+        return "Rp " + val.toLocaleString("id-ID");
     }
 
-    /* =====================================================
-       LOAD HARGA SAAT INI
-    ===================================================== */
-    async function loadHarga() {
-        try {
-            const res = await fetch("/api/harga");
-            if (!res.ok) throw new Error("Gagal memuat harga");
-            const data = await res.json();
+    function normalizeDateKey(raw) {
+        if (!raw) return "";
+        const str = String(raw).trim();
+        const dmy = str.match(/^(\d{2})[-/](\d{2})[-/](\d{4})/);
+        if (dmy) return `${dmy[3]}-${dmy[2]}-${dmy[1]}`;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+        const parsed = new Date(str);
+        if (!isNaN(parsed.getTime())) {
+            const y = parsed.getFullYear();
+            const m = String(parsed.getMonth() + 1).padStart(2, "0");
+            const d = String(parsed.getDate()).padStart(2, "0");
+            return `${y}-${m}-${d}`;
+        }
+        return "";
+    }
 
-            if (!data || !data.harga_beli) {
-                throw new Error("Data harga kosong");
-            }
+    function renderChangeBadge(badgeEl, labelEl, currentVal, prevVal, prevDateRaw) {
+        if (!badgeEl) return;
 
-            document.getElementById("hargaBeli").innerText = formatRupiah(data.harga_beli);
-            document.getElementById("hargaJual").innerText = formatRupiah(data.harga_jual);
-        } catch (err) {
-            console.error(err);
-            document.getElementById("hargaBeli").innerText = "Rp 0";
-            document.getElementById("hargaJual").innerText = "Rp 0";
+        if (prevVal === null || prevVal === undefined || Number(prevVal) <= 0) {
+            badgeEl.className = "change-badge neutral num-tabular";
+            badgeEl.textContent = "• Belum ada data pembanding";
+            if (labelEl) labelEl.textContent = "";
+            return;
+        }
+
+        const diff = Number(currentVal) - Number(prevVal);
+        const pct = (diff / Number(prevVal)) * 100;
+        const absRp = Math.abs(Math.round(diff)).toLocaleString("id-ID");
+        const absPct = Math.abs(pct).toFixed(2).replace(".", ",");
+
+        if (diff > 0) {
+            badgeEl.className = "change-badge up num-tabular";
+            badgeEl.textContent = `▲ +Rp ${absRp} (+${absPct}%)`;
+        } else if (diff < 0) {
+            badgeEl.className = "change-badge down num-tabular";
+            badgeEl.textContent = `▼ -Rp ${absRp} (-${absPct}%)`;
+        } else {
+            badgeEl.className = "change-badge neutral num-tabular";
+            badgeEl.textContent = `• Tetap Rp 0 (0,00%)`;
+        }
+
+        if (labelEl && prevDateRaw) {
+            const prevLabel = new Date(prevDateRaw).toLocaleDateString("id-ID", {
+                day: "numeric",
+                month: "short"
+            });
+            labelEl.textContent = `vs ${prevLabel}`;
         }
     }
 
     /* =====================================================
-       HISTORY HARGA EMAS
+       STATE GLOBAL HISTORY, CHART & TABEL
     ===================================================== */
     let allHistory = [];
+    let ascendingHistory = [];
+    let currentFilteredChartData = [];
+    let activeChartMode = "beli";
+    let activeChartFilter = "30";
+    let priceChartInstance = null;
+
     let currentOffset = 0;
     let sortColumn = "tanggal";
     let sortDirection = "desc";
@@ -1047,19 +1641,433 @@ body{
     const prevMonthBtn = document.getElementById("prevMonth");
     const nextMonthBtn = document.getElementById("nextMonth");
 
-    async function loadHistory() {
+    /* =====================================================
+       LOAD HARGA SAAT INI + HISTORY SEKALIGUS
+    ===================================================== */
+    async function initHargaPage() {
         try {
-            const res = await fetch("/api/history");
-            if (!res.ok) throw new Error("Gagal memuat history");
-            const data = await res.json();
-            allHistory = Array.isArray(data) ? data : [];
+            const [hargaRes, historyRes] = await Promise.allSettled([
+                fetch("/api/harga"),
+                fetch("/api/history")
+            ]);
+
+            let currentData = null;
+            if (hargaRes.status === "fulfilled" && hargaRes.value.ok) {
+                currentData = await hargaRes.value.json();
+            }
+
+            if (historyRes.status === "fulfilled" && historyRes.value.ok) {
+                const rawHistory = await historyRes.value.json();
+                allHistory = Array.isArray(rawHistory) ? rawHistory : (rawHistory?.data || []);
+            } else {
+                allHistory = [];
+            }
+
+            // Urutkan kronologis (lama -> baru) & hitung selisih harian tiap baris
+            const sortedAsc = [...allHistory].sort(
+                (a, b) => new Date(a.tanggal).getTime() - new Date(b.tanggal).getTime()
+            );
+
+            ascendingHistory = sortedAsc.map((item, idx) => {
+                const prev = idx > 0 ? sortedAsc[idx - 1] : null;
+                const beli = Number(item.harga_beli) || 0;
+                const jual = Number(item.harga_jual) || 0;
+                return {
+                    ...item,
+                    harga_beli: beli,
+                    harga_jual: jual,
+                    spread: beli - jual,
+                    diff_beli: prev ? beli - Number(prev.harga_beli || 0) : null,
+                    diff_jual: prev ? jual - Number(prev.harga_jual || 0) : null
+                };
+            });
+
+            // Ganti allHistory dengan versi yang sudah memiliki diff & spread
+            allHistory = [...ascendingHistory];
+
+            // Urutkan terbaru -> terlama untuk mencari pembanding kartu atas
+            const sortedDesc = [...ascendingHistory].reverse();
+
+            if ((!currentData || !currentData.harga_beli) && sortedDesc.length > 0) {
+                currentData = sortedDesc[0];
+            }
+
+            if (currentData && currentData.harga_beli) {
+                const beliNow = Number(currentData.harga_beli) || 0;
+                const jualNow = Number(currentData.harga_jual) || 0;
+                const currentKey = normalizeDateKey(currentData.tanggal);
+
+                document.getElementById("hargaBeli").innerText = formatRupiah(beliNow, false);
+                document.getElementById("hargaJual").innerText = formatRupiah(jualNow, false);
+
+                if (currentData.tanggal) {
+                    const tglUpdate = new Date(currentData.tanggal).toLocaleDateString("id-ID", {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric"
+                    });
+                    document.getElementById("tanggalHargaBeli").innerText = `Update: ${tglUpdate}`;
+                    document.getElementById("tanggalHargaJual").innerText = `Update: ${tglUpdate}`;
+                }
+
+                let prevItem = null;
+                if (sortedDesc.length > 0) {
+                    if (currentKey) {
+                        prevItem = sortedDesc.find(item => {
+                            const itemKey = normalizeDateKey(item.tanggal);
+                            return itemKey && itemKey < currentKey;
+                        }) || null;
+                    } else if (sortedDesc.length > 1) {
+                        prevItem = sortedDesc[1];
+                    }
+                }
+
+                renderChangeBadge(
+                    document.getElementById("beliChangeBadge"),
+                    document.getElementById("beliCompareLabel"),
+                    beliNow,
+                    prevItem ? prevItem.harga_beli : null,
+                    prevItem ? prevItem.tanggal : null
+                );
+
+                renderChangeBadge(
+                    document.getElementById("jualChangeBadge"),
+                    document.getElementById("jualCompareLabel"),
+                    jualNow,
+                    prevItem ? prevItem.harga_jual : null,
+                    prevItem ? prevItem.tanggal : null
+                );
+
+                const spreadRp = beliNow - jualNow;
+                const spreadPct = beliNow > 0 ? (spreadRp / beliNow) * 100 : 0;
+                document.getElementById("spreadBadge").textContent =
+                    `Spread: Rp ${Math.round(spreadRp).toLocaleString("id-ID")} (${spreadPct.toFixed(2).replace(".", ",")}%)`;
+            } else {
+                throw new Error("Data harga kosong");
+            }
         } catch (err) {
             console.error(err);
-            allHistory = [];
+            document.getElementById("hargaBeli").innerText = "Rp 0";
+            document.getElementById("hargaJual").innerText = "Rp 0";
+            document.getElementById("beliChangeBadge").textContent = "-";
+            document.getElementById("jualChangeBadge").textContent = "-";
+            document.getElementById("spreadBadge").textContent = "Spread: -";
         } finally {
+            renderPriceChart(activeChartFilter, activeChartMode);
             updateSortIcons();
             renderHistory();
         }
+    }
+
+    /* =====================================================
+       GRAFIK HARGA EMAS (LIVE READOUT)
+    ===================================================== */
+    const canvas = document.getElementById("priceChart");
+    const chartBox = document.getElementById("chartBox");
+    const readoutTitleEl = document.getElementById("readoutTitle");
+    const readoutDateEl = document.getElementById("readoutDate");
+    const readoutValueEl = document.getElementById("readoutValue");
+    const readoutBadgeEl = document.getElementById("readoutBadge");
+    const chartDeltaEl = document.getElementById("chartDelta");
+
+    const crosshairPlugin = {
+        id: "priceCrosshair",
+        afterDatasetsDraw(chart) {
+            const { ctx, tooltip, chartArea } = chart;
+            if (!tooltip || !tooltip._active || !tooltip._active.length) return;
+            const x = tooltip._active[0].element.x;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1.25;
+            ctx.strokeStyle = "rgba(100, 116, 139, 0.5)";
+            ctx.moveTo(x, chartArea.top);
+            ctx.lineTo(x, chartArea.bottom);
+            ctx.stroke();
+            ctx.restore();
+        }
+    };
+
+    function updateChartReadout(idx) {
+        if (!currentFilteredChartData.length) return;
+        const safeIdx = Math.max(0, Math.min(idx, currentFilteredChartData.length - 1));
+        const item = currentFilteredChartData[safeIdx];
+        const isLatest = safeIdx === currentFilteredChartData.length - 1;
+
+        const tglStr = new Date(item.tanggal).toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        });
+        readoutDateEl.textContent = isLatest ? `Terbaru • ${tglStr}` : tglStr;
+
+        const val = activeChartMode === "beli" ? item.harga_beli : item.harga_jual;
+        const diff = activeChartMode === "beli" ? item.diff_beli : item.diff_jual;
+
+        readoutTitleEl.textContent =
+            activeChartMode === "beli" ? "Harga Beli / 0,01 gr" : "Harga Jual / 0,01 gr";
+        readoutValueEl.textContent = formatRupiah(val, false);
+        readoutValueEl.style.color = activeChartMode === "beli" ? "var(--navy-main)" : "#15803d";
+
+        if (diff === null || diff === undefined) {
+            readoutBadgeEl.textContent = "Awal catatan";
+            readoutBadgeEl.className = "readout-badge num-tabular";
+        } else if (diff > 0) {
+            readoutBadgeEl.textContent = `▲ +${formatRupiah(diff)}`;
+            readoutBadgeEl.className = "readout-badge up num-tabular";
+        } else if (diff < 0) {
+            readoutBadgeEl.textContent = `▼ ${formatRupiah(diff)}`;
+            readoutBadgeEl.className = "readout-badge down num-tabular";
+        } else {
+            readoutBadgeEl.textContent = "• Tetap Rp 0";
+            readoutBadgeEl.className = "readout-badge num-tabular";
+        }
+    }
+
+    function renderPriceChart(filter = activeChartFilter, mode = activeChartMode) {
+        activeChartFilter = filter;
+        activeChartMode = mode;
+
+        if (!ascendingHistory.length) {
+            chartDeltaEl.textContent = "-";
+            return;
+        }
+
+        let filtered = [];
+        if (filter === "all") {
+            filtered = [...ascendingHistory];
+        } else {
+            const latestDate = new Date(ascendingHistory[ascendingHistory.length - 1].tanggal);
+            latestDate.setHours(23, 59, 59, 999);
+
+            const startDate = new Date(latestDate);
+            startDate.setDate(startDate.getDate() - (Number(filter) - 1));
+            startDate.setHours(0, 0, 0, 0);
+
+            filtered = ascendingHistory.filter(item => {
+                const tgl = new Date(item.tanggal);
+                return tgl >= startDate && tgl <= latestDate;
+            });
+        }
+
+        currentFilteredChartData = filtered;
+        updateChartReadout(filtered.length - 1);
+
+        const field = mode === "beli" ? "harga_beli" : "harga_jual";
+        const series = filtered.map(item => Number(item[field] || 0));
+
+        // Update ringkasan perubahan periode
+        if (series.length > 0) {
+            const firstVal = series[0];
+            const lastVal = series[series.length - 1];
+            const periodDiff = lastVal - firstVal;
+            const periodPct = firstVal > 0 ? (periodDiff / firstVal) * 100 : 0;
+            const sign = periodDiff > 0 ? "+" : "";
+
+            chartDeltaEl.textContent = `${sign}${formatRupiah(periodDiff)} (${sign}${periodPct.toFixed(2).replace(".", ",")}%)`;
+            if (periodDiff > 0) {
+                chartDeltaEl.className = "up num-tabular";
+            } else if (periodDiff < 0) {
+                chartDeltaEl.className = "down num-tabular";
+            } else {
+                chartDeltaEl.className = "num-tabular";
+            }
+        }
+
+        const labels = filtered.map(item =>
+            new Date(item.tanggal).toLocaleDateString("id-ID", {
+                day: "2-digit",
+                month: "short"
+            })
+        );
+
+        const maxVal = Math.max(...series);
+        const minVal = Math.min(...series);
+        const maxIdx = series.indexOf(maxVal);
+        const minIdx = series.lastIndexOf(minVal);
+        const lastIdx = series.length - 1;
+        const lineColor = mode === "beli" ? "#1f86ff" : "#16a34a";
+
+        if (priceChartInstance) {
+            priceChartInstance.destroy();
+        }
+
+        priceChartInstance = new Chart(canvas, {
+            type: "line",
+            plugins: [crosshairPlugin],
+            data: {
+                labels,
+                datasets: [{
+                    label: mode === "beli" ? "Harga Beli" : "Harga Jual",
+                    data: series,
+                    borderColor: lineColor,
+                    borderWidth: 2.6,
+                    pointRadius: (ctx) => {
+                        const i = ctx.dataIndex;
+                        if (filtered.length <= 8) return 4;
+                        if (i === maxIdx || i === minIdx || i === lastIdx) return 4.5;
+                        return 0;
+                    },
+                    pointBackgroundColor: (ctx) => {
+                        const i = ctx.dataIndex;
+                        if (i === maxIdx) return "#16a34a";
+                        if (i === minIdx) return "#f59e0b";
+                        return lineColor;
+                    },
+                    pointBorderColor: "#ffffff",
+                    pointBorderWidth: 2,
+                    pointHoverRadius: 6.5,
+                    pointHitRadius: 22,
+                    backgroundColor: (context) => {
+                        const { ctx, chartArea } = context.chart;
+                        if (!chartArea) return mode === "beli" ? "rgba(31, 134, 255, 0.14)" : "rgba(22, 163, 74, 0.14)";
+                        const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                        if (mode === "beli") {
+                            gradient.addColorStop(0, "rgba(31, 134, 255, 0.22)");
+                            gradient.addColorStop(1, "rgba(31, 134, 255, 0.0)");
+                        } else {
+                            gradient.addColorStop(0, "rgba(22, 163, 74, 0.22)");
+                            gradient.addColorStop(1, "rgba(22, 163, 74, 0.0)");
+                        }
+                        return gradient;
+                    },
+                    fill: true,
+                    tension: 0.28
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: "index",
+                    intersect: false
+                },
+                onHover: (event, elements) => {
+                    if (elements && elements.length > 0) {
+                        updateChartReadout(elements[0].index);
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        enabled: window.innerWidth > 768,
+                        backgroundColor: "#0f172a",
+                        titleColor: "#94a3b8",
+                        bodyColor: "#ffffff",
+                        footerColor: "#cbd5e1",
+                        titleFont: { family: "Poppins", size: 11.5, weight: "500" },
+                        bodyFont: { family: "Poppins", size: 13, weight: "700" },
+                        footerFont: { family: "Poppins", size: 11, weight: "400" },
+                        padding: 11,
+                        cornerRadius: 10,
+                        displayColors: false,
+                        callbacks: {
+                            title: (items) => {
+                                if (!items.length) return "";
+                                const item = filtered[items[0].dataIndex];
+                                return new Date(item.tanggal).toLocaleDateString("id-ID", {
+                                    weekday: "long",
+                                    day: "numeric",
+                                    month: "long",
+                                    year: "numeric"
+                                });
+                            },
+                            label: (context) => {
+                                const labelName = mode === "beli" ? "Harga Beli" : "Harga Jual";
+                                return `${labelName}: ${formatRupiah(context.parsed.y)}`;
+                            },
+                            afterBody: (items) => {
+                                if (!items.length) return [];
+                                const item = filtered[items[0].dataIndex];
+                                const otherLine = mode === "beli"
+                                    ? `Harga Jual: ${formatRupiah(item.harga_jual)}`
+                                    : `Harga Beli: ${formatRupiah(item.harga_beli)}`;
+                                return [
+                                    otherLine,
+                                    `Spread: ${formatRupiah(item.spread)}`
+                                ];
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        border: {
+                            display: false
+                        },
+                        ticks: {
+                            color: "#64748b",
+                            font: { family: "Poppins", size: 11 },
+                            maxRotation: 0,
+                            autoSkip: true,
+                            maxTicksLimit: window.innerWidth <= 768 ? 5 : 8
+                        }
+                    },
+                    y: {
+                        border: {
+                            display: false
+                        },
+                        grid: {
+                            color: "#f1f5f9"
+                        },
+                        ticks: {
+                            color: "#64748b",
+                            font: { family: "Poppins", size: 11 },
+                            maxTicksLimit: 5,
+                            callback: value => formatRupiah(value)
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    chartBox.addEventListener("mouseleave", () => {
+        if (currentFilteredChartData.length) {
+            updateChartReadout(currentFilteredChartData.length - 1);
+        }
+    });
+
+    chartBox.addEventListener("touchend", () => {
+        if (currentFilteredChartData.length) {
+            updateChartReadout(currentFilteredChartData.length - 1);
+        }
+    });
+
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            renderPriceChart(activeChartFilter, btn.dataset.mode);
+        });
+    });
+
+    document.querySelectorAll(".filter button").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".filter button").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            renderPriceChart(btn.dataset.filter, activeChartMode);
+        });
+    });
+
+    /* =====================================================
+       TABEL HISTORY HARGA EMAS
+    ===================================================== */
+    function renderDeltaTag(diff) {
+        if (diff === null || diff === undefined) return "";
+        if (diff > 0) {
+            return `<span class="delta-tag up">+${Math.round(diff).toLocaleString("id-ID")}</span>`;
+        }
+        if (diff < 0) {
+            return `<span class="delta-tag down">-${Math.abs(Math.round(diff)).toLocaleString("id-ID")}</span>`;
+        }
+        return `<span class="delta-tag flat">0</span>`;
     }
 
     function sortTable(column) {
@@ -1075,19 +2083,25 @@ body{
     }
 
     function updateSortIcons() {
-        document.getElementById("icon-tanggal").textContent = "↕";
-        document.getElementById("icon-harga_beli").textContent = "↕";
-        document.getElementById("icon-harga_jual").textContent = "↕";
+        ["tanggal", "harga_beli", "harga_jual", "spread"].forEach(col => {
+            const el = document.getElementById("icon-" + col);
+            if (el) el.textContent = "↕";
+        });
 
-        document.getElementById("icon-" + sortColumn).textContent =
-            sortDirection === "asc" ? "▲" : "▼";
+        const activeIcon = document.getElementById("icon-" + sortColumn);
+        if (activeIcon) {
+            activeIcon.textContent = sortDirection === "asc" ? "▲" : "▼";
+        }
     }
 
     function renderHistory() {
         const tbody = document.getElementById("historyBody");
         const countBadge = document.getElementById("recordCount");
-        const today = new Date();
+        const monthHighEl = document.getElementById("monthHigh");
+        const monthLowEl = document.getElementById("monthLow");
+        const monthAvgEl = document.getElementById("monthAvg");
 
+        const today = new Date();
         const start = new Date(today.getFullYear(), today.getMonth() - currentOffset, 1, 0, 0, 0, 0);
         const end = new Date(today.getFullYear(), today.getMonth() - currentOffset + 1, 0, 23, 59, 59, 999);
 
@@ -1118,15 +2132,28 @@ body{
         }
 
         if (!filtered.length) {
+            monthHighEl.textContent = "-";
+            monthLowEl.textContent = "-";
+            monthAvgEl.textContent = "-";
+
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="4" class="empty-row">
+                    <td colspan="5" class="empty-row">
                         Tidak ada data riwayat harga pada bulan ${label}.
                     </td>
                 </tr>
             `;
             return;
         }
+
+        const beliList = filtered.map(item => Number(item.harga_beli || 0));
+        const maxBeli = Math.max(...beliList);
+        const minBeli = Math.min(...beliList);
+        const avgBeli = beliList.reduce((acc, v) => acc + v, 0) / beliList.length;
+
+        monthHighEl.textContent = formatRupiah(maxBeli);
+        monthLowEl.textContent = formatRupiah(minBeli);
+        monthAvgEl.textContent = formatRupiah(avgBeli);
 
         tbody.innerHTML = filtered.map((item, index) => {
             const tanggalFormatted = new Date(item.tanggal).toLocaleDateString("id-ID", {
@@ -1140,8 +2167,19 @@ body{
                 <tr>
                     <td class="row-num num-tabular">${index + 1}</td>
                     <td>${tanggalFormatted}</td>
-                    <td class="price-cell num-tabular">${formatRupiah(item.harga_beli)}</td>
-                    <td class="price-cell num-tabular">${formatRupiah(item.harga_jual)}</td>
+                    <td class="price-cell num-tabular">
+                        <div class="price-cell-wrap">
+                            <span>${formatRupiah(item.harga_beli)}</span>
+                            ${renderDeltaTag(item.diff_beli)}
+                        </div>
+                    </td>
+                    <td class="price-cell num-tabular">
+                        <div class="price-cell-wrap">
+                            <span>${formatRupiah(item.harga_jual)}</span>
+                            ${renderDeltaTag(item.diff_jual)}
+                        </div>
+                    </td>
+                    <td class="spread-cell num-tabular">${formatRupiah(item.spread)}</td>
                 </tr>
             `;
         }).join("");
@@ -1208,7 +2246,7 @@ body{
     });
 
     /* =====================================================
-       JAM REAL-TIME (AUSTRALIA/PERTH)
+       JAM REAL-TIME (AUSTRALIA/PERTH / WITA)
     ===================================================== */
     function updatePerthTime() {
         const now = new Date();
@@ -1237,8 +2275,7 @@ body{
     }
 
     // Inisialisasi
-    loadHarga();
-    loadHistory();
+    initHargaPage();
     updatePerthTime();
     setInterval(updatePerthTime, 1000);
 </script>
