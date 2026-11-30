@@ -300,7 +300,7 @@ body{
 }
 
 /* =====================================================
-   TABLE CONTAINER
+   TABLE CONTAINER & STATUS BANNER
 ===================================================== */
 .table-container{
     flex:1;
@@ -314,6 +314,50 @@ body{
     display:flex;
     flex-direction:column;
     overflow:hidden;
+}
+
+.status-banner{
+    display:none;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:10px 14px;
+    border-radius:12px;
+    font-size:13px;
+    font-weight:600;
+    margin-bottom:12px;
+    flex-shrink:0;
+}
+
+.status-banner.show{
+    display:flex;
+}
+
+.status-banner.success{
+    background:var(--green-bg);
+    color:var(--green-text);
+    border:1px solid var(--green-border);
+}
+
+.status-banner.error{
+    background:var(--red-bg);
+    color:var(--red-text);
+    border:1px solid var(--red-border);
+}
+
+.banner-close{
+    border:none;
+    background:transparent;
+    color:inherit;
+    font-size:17px;
+    line-height:1;
+    cursor:pointer;
+    opacity:.75;
+    padding:0 4px;
+}
+
+.banner-close:hover{
+    opacity:1;
 }
 
 .table-header{
@@ -357,6 +401,23 @@ body{
     border:1px solid #dbeafe;
     padding:3px 10px;
     border-radius:20px;
+}
+
+.admin-badge{
+    display:none;
+    align-items:center;
+    gap:5px;
+    font-size:11.5px;
+    font-weight:600;
+    color:#b45309;
+    background:#fffbeb;
+    border:1px solid #fde68a;
+    padding:3px 10px;
+    border-radius:20px;
+}
+
+.admin-badge.show{
+    display:inline-flex;
 }
 
 /* =====================================================
@@ -865,6 +926,10 @@ body{
     box-shadow:2px 0 6px rgba(15,23,42,.04);
 }
 
+.history-table thead th.col-action{
+    text-align:center;
+}
+
 .sortable{
     cursor:pointer;
     user-select:none;
@@ -923,6 +988,10 @@ body{
     box-shadow:2px 0 6px rgba(15,23,42,.04);
 }
 
+.history-table tbody td.col-action{
+    text-align:center;
+}
+
 .history-table tbody tr:last-child td{
     border-bottom:none;
 }
@@ -962,6 +1031,49 @@ body{
     border:1px solid #dbeafe;
 }
 
+.action-cell-group{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+}
+
+.row-action-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    padding:5px 10px;
+    border-radius:8px;
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+    transition:all .18s ease;
+}
+
+.row-action-btn.edit{
+    background:#eff6ff;
+    color:var(--accent-blue);
+    border:1px solid #dbeafe;
+}
+
+.row-action-btn.edit:hover{
+    background:var(--accent-blue);
+    color:#ffffff;
+    border-color:var(--accent-blue);
+}
+
+.row-action-btn.delete{
+    background:#fef2f2;
+    color:var(--red-text);
+    border:1px solid #fecaca;
+}
+
+.row-action-btn.delete:hover{
+    background:var(--red-text);
+    color:#ffffff;
+    border-color:var(--red-text);
+}
+
 .status-cell{
     text-align:center !important;
     padding:36px 20px !important;
@@ -995,6 +1107,203 @@ body{
     background:var(--red-bg);
     color:var(--red-text);
     border:1px solid var(--red-border);
+}
+
+/* =====================================================
+   MODALS (EDIT & DELETE)
+===================================================== */
+.modal-backdrop{
+    position:fixed;
+    inset:0;
+    background:rgba(2,24,48,.55);
+    backdrop-filter:blur(3px);
+    z-index:1100;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+}
+
+.modal-backdrop.show{
+    display:flex;
+    animation:fadeIn .18s ease;
+}
+
+@keyframes fadeIn{
+    from{ opacity:0; }
+    to{ opacity:1; }
+}
+
+.modal-box{
+    width:100%;
+    max-width:450px;
+    background:#ffffff;
+    border-radius:20px;
+    padding:24px;
+    border:1px solid var(--border-light);
+    box-shadow:0 24px 50px rgba(2,24,48,.25);
+    max-height:92vh;
+    overflow-y:auto;
+}
+
+.modal-title{
+    font-size:18px;
+    font-weight:700;
+    color:var(--navy-main);
+    margin-bottom:4px;
+}
+
+.modal-desc{
+    font-size:13px;
+    color:var(--text-secondary);
+    margin-bottom:16px;
+}
+
+.modal-field{
+    margin-bottom:14px;
+}
+
+.modal-field label{
+    display:block;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--text-secondary);
+    margin-bottom:6px;
+}
+
+.modal-field input{
+    width:100%;
+    padding:11px 13px;
+    border:1.5px solid var(--border-light);
+    border-radius:11px;
+    font-size:14px;
+    font-weight:600;
+    color:var(--text-primary);
+    background:#f8fafc;
+    transition:.2s;
+}
+
+.modal-field input:focus{
+    outline:none;
+    background:#ffffff;
+    border-color:var(--accent-blue);
+    box-shadow:0 0 0 3px rgba(31,134,255,.12);
+}
+
+.modal-mode-tabs{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:4px;
+    background:#e2e8f0;
+    padding:4px;
+    border-radius:10px;
+    margin-bottom:14px;
+}
+
+.modal-mode-btn{
+    border:none;
+    background:transparent;
+    color:var(--text-secondary);
+    padding:8px 10px;
+    border-radius:7px;
+    font-size:12.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.modal-mode-btn.active{
+    background:#ffffff;
+    color:var(--accent-blue);
+    box-shadow:0 2px 6px rgba(15,23,42,.08);
+}
+
+.modal-preview-box{
+    background:#f8fafc;
+    border:1px solid var(--border-light);
+    border-radius:13px;
+    padding:12px 14px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    margin-bottom:18px;
+}
+
+.mp-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    font-size:12.5px;
+}
+
+.mp-row span{
+    color:var(--text-secondary);
+}
+
+.mp-row strong{
+    color:var(--text-primary);
+    font-weight:700;
+}
+
+.mp-row.highlight strong{
+    color:var(--accent-blue);
+    font-size:14.5px;
+}
+
+.modal-actions{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+.modal-cancel{
+    border:1px solid var(--border-light);
+    background:#f1f5f9;
+    color:var(--text-secondary);
+    padding:11px 16px;
+    border-radius:11px;
+    font-size:13.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.modal-cancel:hover:not(:disabled){
+    background:#e2e8f0;
+    color:var(--text-primary);
+}
+
+.modal-confirm{
+    border:none;
+    background:linear-gradient(135deg, #1f86ff, #0b6ce0);
+    color:#ffffff;
+    padding:11px 16px;
+    border-radius:11px;
+    font-size:13.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.2s;
+    box-shadow:0 6px 16px rgba(31,134,255,.25);
+}
+
+.modal-confirm:hover:not(:disabled){
+    background:linear-gradient(135deg, #1877eb, #0958bd);
+}
+
+.modal-confirm.danger{
+    background:linear-gradient(135deg, #ef4444, #dc2626);
+    box-shadow:0 6px 16px rgba(220,38,38,.25);
+}
+
+.modal-confirm.danger:hover:not(:disabled){
+    background:linear-gradient(135deg, #dc2626, #b91c1c);
+}
+
+.modal-confirm:disabled,
+.modal-cancel:disabled{
+    opacity:.65;
+    cursor:not-allowed;
 }
 
 #overlay{
@@ -1217,6 +1526,83 @@ body{
 
 <div id="overlay"></div>
 
+<!-- MODAL EDIT TRANSAKSI -->
+<div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-box">
+        <div class="modal-title" id="editModalTitle">Edit Transaksi Emas</div>
+        <div class="modal-desc">Perbarui tanggal, harga beli, berat gram, atau biaya pembelian.</div>
+
+        <div class="modal-field">
+            <label for="editTanggal">Tanggal Transaksi</label>
+            <input type="date" id="editTanggal">
+        </div>
+
+        <div class="modal-field">
+            <label for="editHargaBeli">Harga Beli (/ 0,01 gr)</label>
+            <input type="number" id="editHargaBeli" min="1" step="any" placeholder="Contoh: 18500">
+        </div>
+
+        <div class="modal-mode-tabs">
+            <button type="button" class="modal-mode-btn active" id="editModeGramBtn">Ubah Berat (Gram)</button>
+            <button type="button" class="modal-mode-btn" id="editModeRupiahBtn">Ubah Nominal (Rupiah)</button>
+        </div>
+
+        <div class="modal-field" id="editGramWrap">
+            <label for="editGram">Berat Emas (Gram)</label>
+            <input type="number" id="editGram" min="0" step="any" placeholder="Contoh: 1.5">
+        </div>
+
+        <div class="modal-field" id="editBiayaWrap" style="display:none;">
+            <label for="editBiaya">Biaya Pembelian (Rupiah)</label>
+            <input type="number" id="editBiaya" min="0" step="any" placeholder="Contoh: 500000">
+        </div>
+
+        <div class="modal-preview-box">
+            <div class="mp-row">
+                <span>Berat Emas</span>
+                <strong class="num-tabular" id="editPreviewGram">0,0000 gr</strong>
+            </div>
+            <div class="mp-row highlight">
+                <span>Total Biaya Pembelian</span>
+                <strong class="num-tabular" id="editPreviewBiaya">Rp 0</strong>
+            </div>
+        </div>
+
+        <div class="modal-actions">
+            <button type="button" class="modal-cancel" id="cancelEditBtn">Batal</button>
+            <button type="button" class="modal-confirm" id="saveEditBtn">Simpan Perubahan</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL KONFIRMASI HAPUS -->
+<div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-box">
+        <div class="modal-title" id="deleteModalTitle">Hapus Transaksi Emas?</div>
+        <div class="modal-desc">Transaksi ini akan dihapus dan total aset setelahnya akan dihitung ulang otomatis.</div>
+
+        <div class="modal-preview-box">
+            <div class="mp-row">
+                <span>Tanggal</span>
+                <strong id="deletePreviewTanggal">-</strong>
+            </div>
+            <div class="mp-row">
+                <span>Berat Emas</span>
+                <strong class="num-tabular" id="deletePreviewGram">-</strong>
+            </div>
+            <div class="mp-row highlight">
+                <span>Biaya Pembelian</span>
+                <strong class="num-tabular" id="deletePreviewBiaya">-</strong>
+            </div>
+        </div>
+
+        <div class="modal-actions">
+            <button type="button" class="modal-cancel" id="cancelDeleteBtn">Batal</button>
+            <button type="button" class="modal-confirm danger" id="confirmDeleteBtn">Ya, Hapus</button>
+        </div>
+    </div>
+</div>
+
 <div class="dashboard">
 
     <aside class="sidebar" id="sidebar">
@@ -1312,11 +1698,17 @@ body{
         </header>
 
         <div class="table-container">
+            <div class="status-banner" id="statusBanner" role="status">
+                <span id="statusBannerText"></span>
+                <button type="button" class="banner-close" id="closeBannerBtn" aria-label="Tutup">×</button>
+            </div>
+
             <div class="table-header">
                 <div class="table-title-wrap">
                     <span class="title-dot"></span>
                     <div class="table-title">History Aset Emas</div>
                     <span class="record-badge num-tabular" id="recordCount">0 data</span>
+                    <span class="admin-badge" id="adminBadge">Mode Admin</span>
                 </div>
 
                 <div class="month-nav">
@@ -1475,6 +1867,7 @@ body{
                                 Untung / Rugi
                                 <span class="sort-pill" id="icon-untung_rugi">↕</span>
                             </th>
+                            <th class="col-action" id="actionColHeader" style="display:none;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody id="tableBody">
@@ -1539,10 +1932,35 @@ body{
     });
 
     /* =====================================================
+       STATUS BANNER
+    ===================================================== */
+    const statusBanner = document.getElementById("statusBanner");
+    const statusBannerText = document.getElementById("statusBannerText");
+    const closeBannerBtn = document.getElementById("closeBannerBtn");
+    let bannerTimer = null;
+
+    function showBanner(message, type = "success", autoHideMs = 5000) {
+        statusBannerText.textContent = message;
+        statusBanner.className = `status-banner show ${type}`;
+        if (bannerTimer) clearTimeout(bannerTimer);
+        if (autoHideMs > 0) {
+            bannerTimer = setTimeout(() => {
+                statusBanner.classList.remove("show");
+            }, autoHideMs);
+        }
+    }
+
+    closeBannerBtn.addEventListener("click", () => {
+        statusBanner.classList.remove("show");
+    });
+
+    /* =====================================================
        STATE & ELEMENTS
     ===================================================== */
+    let isAdmin = false;
     let allData = [];
     let filteredData = [];
+    let historyPriceMap = {};
     let currentOffset = 0;
     let selectedDateKey = null;
     let txFilterMode = "all";
@@ -1561,6 +1979,8 @@ body{
     const jumpCurrentMonth = document.getElementById("jumpCurrentMonth");
     const showAllMonth = document.getElementById("showAllMonth");
     const exportCsvBtn = document.getElementById("exportCsvBtn");
+    const adminBadge = document.getElementById("adminBadge");
+    const actionColHeader = document.getElementById("actionColHeader");
 
     /* =====================================================
        HELPERS
@@ -1594,6 +2014,14 @@ body{
         return `${year}-${month}-${day}`;
     }
 
+    function normalizeDateInput(raw) {
+        if (!raw) return "";
+        const str = String(raw).trim();
+        if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+        const d = new Date(str);
+        return isNaN(d.getTime()) ? "" : getDateKey(d);
+    }
+
     function getMonthRange() {
         const today = new Date();
         const start = new Date(today.getFullYear(), today.getMonth() - currentOffset, 1, 0, 0, 0, 0);
@@ -1608,6 +2036,32 @@ body{
 
     function isPurchaseRow(item) {
         return (Number(item.aset) || 0) > 0 || (Number(item.biaya_pembelian) || 0) > 0;
+    }
+
+    /* =====================================================
+       CEK ROLE ADMIN
+    ===================================================== */
+    async function checkAdminRole() {
+        try {
+            const res = await fetch(`/api/check-auth?t=${Date.now()}`, {
+                credentials: "same-origin",
+                cache: "no-store"
+            });
+            if (!res.ok) return;
+            const authData = await res.json();
+            const role = authData?.user?.role || authData?.role || "viewer";
+            isAdmin = role === "admin";
+        } catch {
+            isAdmin = false;
+        }
+
+        if (isAdmin) {
+            adminBadge.classList.add("show");
+            actionColHeader.style.display = "table-cell";
+        } else {
+            adminBadge.classList.remove("show");
+            actionColHeader.style.display = "none";
+        }
     }
 
     /* =====================================================
@@ -1647,7 +2101,7 @@ body{
             sortDirection = sortDirection === "asc" ? "desc" : "asc";
         } else {
             sortColumn = column;
-            sortDirection = column === "tanggal_aset" ? "desc" : "desc";
+            sortDirection = "desc";
         }
         updateSortIcons();
         filterDataByMonth();
@@ -1698,7 +2152,6 @@ body{
             return;
         }
 
-        // Ambil baris terbaru secara kronologis di periode aktif
         const latestRecord = [...basePeriodRecords].sort(
             (a, b) => new Date(b.tanggal_aset).getTime() - new Date(a.tanggal_aset).getTime()
         )[0];
@@ -1710,7 +2163,6 @@ body{
         const untungRugi = Number(latestRecord.untung_rugi) || 0;
         const roiPct = totalModal > 0 ? (untungRugi / totalModal) * 100 : 0;
 
-        // Akumulasi pembelian di periode aktif
         let addedGram = 0;
         let addedBiaya = 0;
         let buyDays = 0;
@@ -1724,7 +2176,6 @@ body{
             }
         });
 
-        // Harga modal rata-rata per 0,01 gram
         const avgModalPer001 = totalAset > 0 ? totalModal / (totalAset * 100) : 0;
 
         sumTotalAsetEl.textContent = `${formatGram(totalAset)} gr`;
@@ -1785,6 +2236,7 @@ body{
     function renderTable() {
         const tbody = document.getElementById("tableBody");
         const countBadge = document.getElementById("recordCount");
+        const colSpan = isAdmin ? 11 : 10;
 
         if (countBadge) {
             countBadge.textContent = `${filteredData.length} data`;
@@ -1798,7 +2250,7 @@ body{
                 : "Tidak ada data aset pada periode ini.";
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="10" class="status-cell">${emptyMsg}</td>
+                    <td colspan="${colSpan}" class="status-cell">${emptyMsg}</td>
                 </tr>
             `;
             return;
@@ -1823,6 +2275,21 @@ body{
                 ? `<span class="buy-gram-pill">+${formatGram(asetVal)} gr</span>`
                 : `<span class="muted-cell">0,0000 gr</span>`;
 
+            const actionCellHtml = isAdmin
+                ? `<td class="col-action">
+                    ${isBuy ? `
+                        <div class="action-cell-group">
+                            <button type="button" class="row-action-btn edit" onclick="openEditModal(${index})" title="Edit Transaksi">
+                                Edit
+                            </button>
+                            <button type="button" class="row-action-btn delete" onclick="openDeleteModal(${index})" title="Hapus Transaksi">
+                                Hapus
+                            </button>
+                        </div>
+                    ` : `<span class="muted-cell">-</span>`}
+                   </td>`
+                : "";
+
             return `
                 <tr class="${isBuy ? "buy-row" : ""}">
                     <td class="num-tabular">${index + 1}</td>
@@ -1840,10 +2307,242 @@ body{
                             <span>(${sign}${plPct.toFixed(2).replace(".", ",")}%)</span>
                         </span>
                     </td>
+                    ${actionCellHtml}
                 </tr>
             `;
         }).join("");
     }
+
+    /* =====================================================
+       EDIT & HAPUS TRANSAKSI (KHUSUS ADMIN)
+    ===================================================== */
+    const editModal = document.getElementById("editModal");
+    const editTanggalInput = document.getElementById("editTanggal");
+    const editHargaBeliInput = document.getElementById("editHargaBeli");
+    const editModeGramBtn = document.getElementById("editModeGramBtn");
+    const editModeRupiahBtn = document.getElementById("editModeRupiahBtn");
+    const editGramWrap = document.getElementById("editGramWrap");
+    const editBiayaWrap = document.getElementById("editBiayaWrap");
+    const editGramInput = document.getElementById("editGram");
+    const editBiayaInput = document.getElementById("editBiaya");
+    const editPreviewGram = document.getElementById("editPreviewGram");
+    const editPreviewBiaya = document.getElementById("editPreviewBiaya");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+    const saveEditBtn = document.getElementById("saveEditBtn");
+
+    const deleteModal = document.getElementById("deleteModal");
+    const cancelDeleteBtn = document.getElementById("cancelDeleteBtn");
+    const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
+
+    let editingItem = null;
+    let deletingItem = null;
+    let editCalcMode = "gram";
+
+    function recalculateEditPreview() {
+        const harga001 = Number(editHargaBeliInput.value) || 0;
+        const hargaPerGram = harga001 * 100;
+
+        let gram = 0;
+        let biaya = 0;
+
+        if (editCalcMode === "gram") {
+            gram = Math.max(0, parseFloat(editGramInput.value) || 0);
+            biaya = Math.round(gram * hargaPerGram);
+        } else {
+            biaya = Math.max(0, Math.round(parseFloat(editBiayaInput.value) || 0));
+            gram = hargaPerGram > 0 ? Number((biaya / hargaPerGram).toFixed(4)) : 0;
+        }
+
+        editPreviewGram.textContent = `${formatGram(gram)} gr`;
+        editPreviewBiaya.textContent = formatRupiah(biaya);
+
+        return { harga001, gram, biaya };
+    }
+
+    editModeGramBtn.addEventListener("click", () => {
+        const { gram } = recalculateEditPreview();
+        editCalcMode = "gram";
+        editModeGramBtn.classList.add("active");
+        editModeRupiahBtn.classList.remove("active");
+        editGramWrap.style.display = "block";
+        editBiayaWrap.style.display = "none";
+        if (gram > 0) editGramInput.value = gram;
+        recalculateEditPreview();
+    });
+
+    editModeRupiahBtn.addEventListener("click", () => {
+        const { biaya } = recalculateEditPreview();
+        editCalcMode = "rupiah";
+        editModeRupiahBtn.classList.add("active");
+        editModeGramBtn.classList.remove("active");
+        editBiayaWrap.style.display = "block";
+        editGramWrap.style.display = "none";
+        if (biaya > 0) editBiayaInput.value = biaya;
+        recalculateEditPreview();
+    });
+
+    editTanggalInput.addEventListener("change", () => {
+        const key = editTanggalInput.value;
+        if (key && historyPriceMap[key]) {
+            editHargaBeliInput.value = historyPriceMap[key];
+            recalculateEditPreview();
+        }
+    });
+
+    editHargaBeliInput.addEventListener("input", recalculateEditPreview);
+    editGramInput.addEventListener("input", recalculateEditPreview);
+    editBiayaInput.addEventListener("input", recalculateEditPreview);
+
+    function openEditModal(index) {
+        if (!isAdmin) return;
+        const item = filteredData[index];
+        if (!item) return;
+
+        editingItem = item;
+        editCalcMode = "gram";
+        editModeGramBtn.classList.add("active");
+        editModeRupiahBtn.classList.remove("active");
+        editGramWrap.style.display = "block";
+        editBiayaWrap.style.display = "none";
+
+        editTanggalInput.max = getDateKey(new Date());
+        editTanggalInput.value = normalizeDateInput(item.tanggal_aset);
+        editHargaBeliInput.value = Number(item.harga_beli) || 0;
+        editGramInput.value = Number(item.aset) || 0;
+        editBiayaInput.value = Math.round(Number(item.biaya_pembelian) || 0);
+
+        recalculateEditPreview();
+        editModal.classList.add("show");
+    }
+
+    function closeEditModal() {
+        editModal.classList.remove("show");
+        editingItem = null;
+    }
+
+    cancelEditBtn.addEventListener("click", closeEditModal);
+    editModal.addEventListener("click", (e) => {
+        if (e.target === editModal) closeEditModal();
+    });
+
+    saveEditBtn.addEventListener("click", async () => {
+        if (!isAdmin || !editingItem) return;
+
+        const tanggalBaru = editTanggalInput.value;
+        const { harga001, gram, biaya } = recalculateEditPreview();
+
+        if (!tanggalBaru || harga001 <= 0 || gram <= 0 || biaya <= 0) {
+            showBanner("Pastikan tanggal, harga beli, berat, dan biaya pembelian valid.", "error");
+            return;
+        }
+
+        saveEditBtn.disabled = true;
+        cancelEditBtn.disabled = true;
+        saveEditBtn.textContent = "Menyimpan...";
+
+        try {
+            const response = await fetch("/api/transaksi-emas", {
+                method: "PUT",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    id: editingItem.id,
+                    old_tanggal_aset: normalizeDateInput(editingItem.tanggal_aset),
+                    tanggal_aset: tanggalBaru,
+                    harga_beli: harga001,
+                    biaya_pembelian: biaya,
+                    aset: gram
+                })
+            });
+
+            const result = await response.json();
+
+            if (response.ok && result.success) {
+                closeEditModal();
+                showBanner(result.message || "Transaksi berhasil diperbarui.", "success", 5000);
+                await loadData();
+            } else {
+                showBanner(result.message || "Gagal memperbarui transaksi.", "error");
+            }
+        } catch (err) {
+            console.error(err);
+            showBanner("Terjadi gangguan koneksi saat memperbarui data.", "error");
+        } finally {
+            saveEditBtn.disabled = false;
+            cancelEditBtn.disabled = false;
+            saveEditBtn.textContent = "Simpan Perubahan";
+        }
+    });
+
+    function openDeleteModal(index) {
+        if (!isAdmin) return;
+        const item = filteredData[index];
+        if (!item) return;
+
+        deletingItem = item;
+        document.getElementById("deletePreviewTanggal").textContent = formatTanggal(item.tanggal_aset);
+        document.getElementById("deletePreviewGram").textContent = `+${formatGram(item.aset)} gr`;
+        document.getElementById("deletePreviewBiaya").textContent = formatRupiah(item.biaya_pembelian);
+
+        deleteModal.classList.add("show");
+    }
+
+    function closeDeleteModal() {
+        deleteModal.classList.remove("show");
+        deletingItem = null;
+    }
+
+    cancelDeleteBtn.addEventListener("click", closeDeleteModal);
+    deleteModal.addEventListener("click", (e) => {
+        if (e.target === deleteModal) closeDeleteModal();
+    });
+
+    confirmDeleteBtn.addEventListener("click", async () => {
+        if (!isAdmin || !deletingItem) return;
+
+        confirmDeleteBtn.disabled = true;
+        cancelDeleteBtn.disabled = true;
+        confirmDeleteBtn.textContent = "Menghapus...";
+
+        try {
+            const params = new URLSearchParams();
+            if (deletingItem.id !== undefined && deletingItem.id !== null) {
+                params.set("id", deletingItem.id);
+            }
+            params.set("tanggal_aset", normalizeDateInput(deletingItem.tanggal_aset));
+
+            const response = await fetch(`/api/transaksi-emas?${params.toString()}`, {
+                method: "DELETE",
+                credentials: "same-origin"
+            });
+
+            const result = await response.json();
+
+            if (response.ok && result.success) {
+                closeDeleteModal();
+                showBanner(result.message || "Transaksi berhasil dihapus.", "success", 5000);
+                await loadData();
+            } else {
+                showBanner(result.message || "Gagal menghapus transaksi.", "error");
+            }
+        } catch (err) {
+            console.error(err);
+            showBanner("Terjadi gangguan koneksi saat menghapus data.", "error");
+        } finally {
+            confirmDeleteBtn.disabled = false;
+            cancelDeleteBtn.disabled = false;
+            confirmDeleteBtn.textContent = "Ya, Hapus";
+        }
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            if (editModal.classList.contains("show")) closeEditModal();
+            if (deleteModal.classList.contains("show")) closeDeleteModal();
+        }
+    });
 
     /* =====================================================
        FILTER PILLS & EXPORT CSV
@@ -2031,13 +2730,35 @@ body{
         updateSortIcons();
 
         try {
-            const response = await fetch("/api/data-aset");
-            if (!response.ok) {
-                throw new Error(`HTTP Error ${response.status}`);
+            const [asetRes, histRes] = await Promise.allSettled([
+                fetch("/api/data-aset", { credentials: "same-origin" }),
+                fetch("/api/history", { credentials: "same-origin" })
+            ]);
+
+            if (histRes.status === "fulfilled" && histRes.value.ok) {
+                const histJson = await histRes.value.json();
+                const histArr = Array.isArray(histJson) ? histJson : (histJson?.data || []);
+                histArr.forEach(h => {
+                    const key = normalizeDateInput(h.tanggal);
+                    if (key && h.harga_beli) {
+                        historyPriceMap[key] = Number(h.harga_beli);
+                    }
+                });
             }
 
-            const result = await response.json();
+            if (asetRes.status !== "fulfilled" || !asetRes.value.ok) {
+                throw new Error(`HTTP Error ${asetRes.status === "fulfilled" ? asetRes.value.status : 500}`);
+            }
+
+            const result = await asetRes.value.json();
             allData = Array.isArray(result) ? result : [];
+
+            allData.forEach(item => {
+                const key = normalizeDateInput(item.tanggal_aset);
+                if (key && item.harga_beli && !historyPriceMap[key]) {
+                    historyPriceMap[key] = Number(item.harga_beli);
+                }
+            });
 
             allData.sort((a, b) => new Date(b.tanggal_aset) - new Date(a.tanggal_aset));
 
@@ -2045,9 +2766,10 @@ body{
             renderCalendar();
         } catch (error) {
             console.error("Gagal load data aset:", error);
+            const colSpan = isAdmin ? 11 : 10;
             document.getElementById("tableBody").innerHTML = `
                 <tr>
-                    <td colspan="10" class="status-cell error">
+                    <td colspan="${colSpan}" class="status-cell error">
                         Gagal mengambil data aset
                     </td>
                 </tr>
@@ -2055,7 +2777,10 @@ body{
         }
     }
 
-    loadData();
+    (async function initPage() {
+        await checkAdminRole();
+        await loadData();
+    })();
 </script>
 </body>
 </html>
