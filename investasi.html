@@ -27,6 +27,12 @@
     --green-text:#16a34a;
     --green-bg:#f0fdf4;
     --green-border:#bbf7d0;
+    --red-text:#dc2626;
+    --red-bg:#fef2f2;
+    --red-border:#fecaca;
+    --amber-text:#b45309;
+    --amber-bg:#fffbeb;
+    --amber-border:#fde68a;
 }
 
 *{
@@ -296,15 +302,75 @@ body{
 }
 
 /* =====================================================
-   CONTENT & PURCHASE CARD
+   CONTENT & STATUS BANNER
 ===================================================== */
 .content{
     padding:26px 28px 40px;
     max-width:1280px;
     width:100%;
     margin:0 auto;
+    display:flex;
+    flex-direction:column;
+    gap:22px;
 }
 
+.status-banner{
+    display:none;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:13px 16px;
+    border-radius:14px;
+    font-size:13.5px;
+    font-weight:600;
+    animation:slideDown .2s ease;
+}
+
+@keyframes slideDown{
+    from{ opacity:0; transform:translateY(-6px); }
+    to{ opacity:1; transform:translateY(0); }
+}
+
+.status-banner.show{
+    display:flex;
+}
+
+.status-banner.success{
+    background:var(--green-bg);
+    color:var(--green-text);
+    border:1px solid var(--green-border);
+}
+
+.status-banner.error{
+    background:var(--red-bg);
+    color:var(--red-text);
+    border:1px solid var(--red-border);
+}
+
+.status-banner.warning{
+    background:var(--amber-bg);
+    color:var(--amber-text);
+    border:1px solid var(--amber-border);
+}
+
+.banner-close{
+    border:none;
+    background:transparent;
+    color:inherit;
+    font-size:18px;
+    line-height:1;
+    cursor:pointer;
+    opacity:.75;
+    padding:2px 6px;
+}
+
+.banner-close:hover{
+    opacity:1;
+}
+
+/* =====================================================
+   PURCHASE CARD
+===================================================== */
 .purchase-card{
     background:var(--bg-card);
     border-radius:22px;
@@ -330,7 +396,7 @@ body{
     justify-content:space-between;
     align-items:center;
     padding-bottom:22px;
-    margin-bottom:26px;
+    margin-bottom:24px;
     border-bottom:1px solid #f1f5f9;
     gap:16px;
     flex-wrap:wrap;
@@ -371,6 +437,13 @@ body{
 }
 
 /* DATE PICKER PILL */
+.date-picker-group{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:6px;
+}
+
 .tanggal-display{
     position:relative;
     display:inline-flex;
@@ -438,6 +511,23 @@ body{
     cursor:pointer;
 }
 
+.dup-date-pill{
+    display:none;
+    align-items:center;
+    gap:5px;
+    font-size:11.5px;
+    font-weight:600;
+    color:var(--amber-text);
+    background:var(--amber-bg);
+    border:1px solid var(--amber-border);
+    padding:3px 10px;
+    border-radius:20px;
+}
+
+.dup-date-pill.show{
+    display:inline-flex;
+}
+
 /* =====================================================
    PRICE BOXES
 ===================================================== */
@@ -445,7 +535,7 @@ body{
     display:grid;
     grid-template-columns:repeat(2,1fr);
     gap:20px;
-    margin-bottom:26px;
+    margin-bottom:24px;
 }
 
 .price-card{
@@ -594,7 +684,7 @@ body{
     border:1.5px solid var(--border-light);
     border-radius:18px;
     overflow:hidden;
-    margin-bottom:24px;
+    margin-bottom:22px;
 }
 
 .tab-header-wrap{
@@ -707,18 +797,21 @@ body{
 }
 
 /* =====================================================
-   TOTAL BOX & ACTIONS
+   TOTAL BOX & PORTFOLIO IMPACT PREVIEW
 ===================================================== */
 .total-box{
     border:1.5px solid #dbeafe;
     border-radius:16px;
-    text-align:center;
-    padding:24px 20px;
+    padding:22px 24px;
     background:linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
 }
 
+.total-main{
+    text-align:center;
+}
+
 .total-title{
-    font-size:13.5px;
+    font-size:13px;
     font-weight:600;
     text-transform:uppercase;
     letter-spacing:0.6px;
@@ -733,11 +826,73 @@ body{
     letter-spacing:-0.5px;
 }
 
+.total-counterpart{
+    margin-top:6px;
+    font-size:13px;
+    font-weight:600;
+    color:var(--accent-blue);
+}
+
+.impact-grid{
+    margin-top:18px;
+    padding-top:16px;
+    border-top:1px dashed #cbd5e1;
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:12px;
+}
+
+.impact-item{
+    background:rgba(255,255,255,.85);
+    border:1px solid #e2e8f0;
+    border-radius:12px;
+    padding:10px 14px;
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+    min-width:0;
+}
+
+.impact-label{
+    font-size:11.5px;
+    font-weight:500;
+    color:var(--text-secondary);
+}
+
+.impact-val{
+    font-size:14px;
+    font-weight:700;
+    color:var(--text-primary);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.impact-sub{
+    font-size:11px;
+    font-weight:500;
+    color:var(--text-muted);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.impact-sub.down-good{
+    color:var(--green-text);
+}
+
+.impact-sub.up-warn{
+    color:var(--amber-text);
+}
+
+/* =====================================================
+   ACTION BUTTONS
+===================================================== */
 .action-buttons{
     display:flex;
     justify-content:flex-end;
     gap:12px;
-    margin-top:26px;
+    margin-top:24px;
     padding-top:22px;
     border-top:1px solid #f1f5f9;
 }
@@ -782,6 +937,270 @@ body{
     color:var(--text-primary);
 }
 
+/* =====================================================
+   RECENT PURCHASES PANEL
+===================================================== */
+.recent-card{
+    background:var(--bg-card);
+    border-radius:20px;
+    padding:24px 28px;
+    border:1px solid var(--border-light);
+    box-shadow:0 4px 20px rgba(15,23,42,.035);
+}
+
+.recent-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:16px;
+    padding-bottom:14px;
+    border-bottom:1px solid #f1f5f9;
+    flex-wrap:wrap;
+}
+
+.recent-title-wrap{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.title-dot{
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    background:var(--accent-gold);
+    box-shadow:0 0 0 4px rgba(245,158,11,.16);
+}
+
+.recent-title{
+    font-size:16px;
+    font-weight:700;
+    color:var(--text-primary);
+}
+
+.recent-link{
+    font-size:13px;
+    font-weight:600;
+    color:var(--accent-blue);
+    text-decoration:none;
+    transition:.2s;
+}
+
+.recent-link:hover{
+    color:var(--accent-blue-hover);
+    text-decoration:underline;
+}
+
+.recent-table-wrap{
+    width:100%;
+    overflow-x:auto;
+    border:1px solid var(--border-light);
+    border-radius:13px;
+}
+
+.recent-table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.recent-table th{
+    background:#f8fafc;
+    color:var(--text-secondary);
+    padding:12px 15px;
+    text-align:left;
+    font-size:11.5px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.4px;
+    border-bottom:1px solid var(--border-light);
+    white-space:nowrap;
+}
+
+.recent-table th.num,
+.recent-table td.num{
+    text-align:right;
+}
+
+.recent-table td{
+    padding:12px 15px;
+    border-bottom:1px solid #f1f5f9;
+    font-size:13.5px;
+    color:var(--text-primary);
+    white-space:nowrap;
+}
+
+.recent-table tbody tr:last-child td{
+    border-bottom:none;
+}
+
+.recent-table tbody tr:hover{
+    background:#f8fafc;
+}
+
+.gram-pill{
+    display:inline-flex;
+    align-items:center;
+    padding:3px 9px;
+    border-radius:7px;
+    font-size:12.5px;
+    font-weight:700;
+    background:#eff6ff;
+    color:var(--accent-blue);
+    border:1px solid #dbeafe;
+}
+
+.empty-recent{
+    text-align:center !important;
+    padding:26px 16px !important;
+    color:var(--text-secondary);
+    font-size:13.5px;
+}
+
+/* =====================================================
+   CONFIRMATION MODAL
+===================================================== */
+.modal-backdrop{
+    position:fixed;
+    inset:0;
+    background:rgba(2,24,48,.55);
+    backdrop-filter:blur(3px);
+    z-index:1100;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+}
+
+.modal-backdrop.show{
+    display:flex;
+    animation:fadeIn .18s ease;
+}
+
+@keyframes fadeIn{
+    from{ opacity:0; }
+    to{ opacity:1; }
+}
+
+.modal-box{
+    width:100%;
+    max-width:440px;
+    background:#ffffff;
+    border-radius:20px;
+    padding:24px;
+    border:1px solid var(--border-light);
+    box-shadow:0 24px 50px rgba(2,24,48,.25);
+}
+
+.modal-title{
+    font-size:18px;
+    font-weight:700;
+    color:var(--navy-main);
+    margin-bottom:4px;
+}
+
+.modal-desc{
+    font-size:13px;
+    color:var(--text-secondary);
+    margin-bottom:16px;
+}
+
+.modal-summary{
+    background:#f8fafc;
+    border:1px solid var(--border-light);
+    border-radius:14px;
+    padding:14px 16px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-bottom:18px;
+}
+
+.ms-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    font-size:13px;
+}
+
+.ms-row span{
+    color:var(--text-secondary);
+}
+
+.ms-row strong{
+    color:var(--text-primary);
+    font-weight:700;
+    text-align:right;
+}
+
+.ms-row.total-row{
+    padding-top:10px;
+    border-top:1px dashed #cbd5e1;
+    font-size:14.5px;
+}
+
+.ms-row.total-row strong{
+    color:var(--accent-blue);
+    font-size:16px;
+}
+
+.modal-warn{
+    display:none;
+    font-size:12px;
+    font-weight:500;
+    color:var(--amber-text);
+    background:var(--amber-bg);
+    border:1px solid var(--amber-border);
+    border-radius:10px;
+    padding:9px 12px;
+    margin-bottom:16px;
+}
+
+.modal-warn.show{
+    display:block;
+}
+
+.modal-actions{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+.modal-cancel{
+    border:1px solid var(--border-light);
+    background:#f1f5f9;
+    color:var(--text-secondary);
+    padding:11px 16px;
+    border-radius:11px;
+    font-size:13.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.modal-cancel:hover{
+    background:#e2e8f0;
+    color:var(--text-primary);
+}
+
+.modal-confirm{
+    border:none;
+    background:linear-gradient(135deg, #1f86ff, #0b6ce0);
+    color:#ffffff;
+    padding:11px 16px;
+    border-radius:11px;
+    font-size:13.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.2s;
+    box-shadow:0 6px 16px rgba(31,134,255,.25);
+}
+
+.modal-confirm:hover{
+    background:linear-gradient(135deg, #1877eb, #0958bd);
+}
+
 #overlay{
     position:fixed;
     top:0;
@@ -815,6 +1234,7 @@ body{
         left:0;
         width:245px;
         height:100vh;
+        height:100dvh;
         z-index:1001;
         transform:translateX(-100%);
         transition:.3s ease;
@@ -845,6 +1265,7 @@ body{
 
     .content{
         padding:16px;
+        gap:16px;
     }
 
     .purchase-card{
@@ -863,9 +1284,18 @@ body{
         font-size:18px;
     }
 
+    .date-picker-group{
+        width:100%;
+        align-items:stretch;
+    }
+
     .tanggal-display{
         width:100%;
         justify-content:space-between;
+    }
+
+    .dup-date-pill{
+        justify-content:center;
     }
 
     .price-boxes{
@@ -889,6 +1319,11 @@ body{
         min-width:0;
     }
 
+    .impact-grid{
+        grid-template-columns:1fr;
+        gap:8px;
+    }
+
     .action-buttons{
         flex-direction:column-reverse;
         gap:10px;
@@ -898,6 +1333,17 @@ body{
     .reset-btn{
         width:100%;
         padding:13px 20px;
+    }
+
+    .recent-card{
+        padding:18px;
+        border-radius:18px;
+    }
+
+    .recent-table th,
+    .recent-table td{
+        padding:10px 12px;
+        font-size:12.5px;
     }
 }
 
@@ -919,6 +1365,42 @@ body{
 <body>
 
 <div id="overlay"></div>
+
+<!-- MODAL KONFIRMASI SIMPAN -->
+<div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-box">
+        <div class="modal-title" id="confirmModalTitle">Konfirmasi Pembelian Emas</div>
+        <div class="modal-desc">Periksa kembali rincian transaksi sebelum disimpan ke database.</div>
+
+        <div class="modal-summary">
+            <div class="ms-row">
+                <span>Tanggal Transaksi</span>
+                <strong id="modalTanggal">-</strong>
+            </div>
+            <div class="ms-row">
+                <span>Harga Beli (/ 0,01 gr)</span>
+                <strong class="num-tabular" id="modalHargaSatuan">-</strong>
+            </div>
+            <div class="ms-row">
+                <span>Berat Emas</span>
+                <strong class="num-tabular" id="modalBerat">-</strong>
+            </div>
+            <div class="ms-row total-row">
+                <span>Total Biaya</span>
+                <strong class="num-tabular" id="modalTotalBiaya">-</strong>
+            </div>
+        </div>
+
+        <div class="modal-warn" id="modalDupWarn">
+            Tanggal ini sudah memiliki catatan pembelian sebelumnya. Pastikan kamu tidak mencatat transaksi yang sama dua kali.
+        </div>
+
+        <div class="modal-actions">
+            <button type="button" class="modal-cancel" id="cancelConfirmBtn">Batal</button>
+            <button type="button" class="modal-confirm" id="acceptConfirmBtn">Ya, Simpan</button>
+        </div>
+    </div>
+</div>
 
 <div class="dashboard">
 
@@ -1016,6 +1498,12 @@ body{
         </header>
 
         <div class="content">
+
+            <div class="status-banner" id="statusBanner" role="status">
+                <span id="statusBannerText"></span>
+                <button type="button" class="banner-close" id="closeBannerBtn" aria-label="Tutup">×</button>
+            </div>
+
             <div class="purchase-card">
 
                 <div class="header-form">
@@ -1032,20 +1520,26 @@ body{
                         </div>
                     </div>
 
-                    <div class="tanggal-display" title="Klik untuk ubah tanggal">
-                        <div style="display:flex;align-items:center;gap:10px;">
-                            <span class="date-icon-wrap">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                                    <line x1="16" y1="2" x2="16" y2="6"></line>
-                                    <line x1="8" y1="2" x2="8" y2="6"></line>
-                                    <line x1="3" y1="10" x2="21" y2="10"></line>
-                                </svg>
-                            </span>
-                            <span id="tanggalText"></span>
+                    <div class="date-picker-group">
+                        <div class="tanggal-display" title="Klik untuk ubah tanggal">
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <span class="date-icon-wrap">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                                    </svg>
+                                </span>
+                                <span id="tanggalText"></span>
+                            </div>
+                            <button type="button" id="calendarBtn" aria-label="Pilih Tanggal">Ubah</button>
+                            <input type="date" id="tanggalPembelian">
                         </div>
-                        <button type="button" id="calendarBtn" aria-label="Pilih Tanggal">Ubah</button>
-                        <input type="date" id="tanggalPembelian">
+
+                        <div class="dup-date-pill" id="dupDatePill">
+                            <span>⚠ Sudah ada pembelian di tanggal ini</span>
+                        </div>
                     </div>
                 </div>
 
@@ -1139,8 +1633,29 @@ body{
                 </div>
 
                 <div class="total-box">
-                    <div class="total-title" id="totalTitle">Total Biaya Pembelian</div>
-                    <div class="total-value num-tabular" id="totalText">Rp 0</div>
+                    <div class="total-main">
+                        <div class="total-title" id="totalTitle">Total Biaya Pembelian</div>
+                        <div class="total-value num-tabular" id="totalText">Rp 0</div>
+                        <div class="total-counterpart num-tabular" id="totalCounterpart">Setara 0 gram</div>
+                    </div>
+
+                    <div class="impact-grid">
+                        <div class="impact-item">
+                            <span class="impact-label">Total Emas Setelah Beli</span>
+                            <strong class="impact-val num-tabular" id="simTotalGram">-</strong>
+                            <span class="impact-sub num-tabular" id="simPrevGram">Saat ini: -</span>
+                        </div>
+                        <div class="impact-item">
+                            <span class="impact-label">Rata-Rata Modal Baru</span>
+                            <strong class="impact-val num-tabular" id="simAvgModal">-</strong>
+                            <span class="impact-sub num-tabular" id="simAvgDiff">Saat ini: -</span>
+                        </div>
+                        <div class="impact-item">
+                            <span class="impact-label">Nilai Buyback Transaksi</span>
+                            <strong class="impact-val num-tabular" id="simBuybackVal">Rp 0</strong>
+                            <span class="impact-sub num-tabular" id="simSpreadDiff">Spread awal: -</span>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="action-buttons">
@@ -1149,6 +1664,37 @@ body{
                 </div>
 
             </div>
+
+            <!-- RIWAYAT 5 PEMBELIAN TERAKHIR -->
+            <div class="recent-card">
+                <div class="recent-header">
+                    <div class="recent-title-wrap">
+                        <span class="title-dot"></span>
+                        <div class="recent-title">5 Pembelian Emas Terakhir</div>
+                    </div>
+                    <a href="data-emas.html" class="recent-link">Lihat Semua di Data Emas →</a>
+                </div>
+
+                <div class="recent-table-wrap">
+                    <table class="recent-table">
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th class="num">Harga Beli (/ 0,01 gr)</th>
+                                <th class="num">Berat Emas</th>
+                                <th class="num">Biaya Pembelian</th>
+                                <th class="num">Total Aset</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentPurchasesBody">
+                            <tr>
+                                <td colspan="5" class="empty-recent">Memuat riwayat pembelian...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
         </div>
 
     </main>
@@ -1158,14 +1704,23 @@ body{
     /* =====================================================
        HELPER FORMATTER & TANGGAL
     ===================================================== */
-    function formatRupiah(n) {
-        return "Rp " + Math.round(Number(n) || 0).toLocaleString("id-ID");
+    function formatRupiah(n, withPlus = false) {
+        const num = Math.round(Number(n) || 0);
+        if (num < 0) {
+            return "-Rp " + Math.abs(num).toLocaleString("id-ID");
+        }
+        const prefix = withPlus && num > 0 ? "+Rp " : "Rp ";
+        return prefix + num.toLocaleString("id-ID");
     }
 
     function formatGramDisplay(n) {
         return Number((Number(n) || 0).toFixed(4)).toLocaleString("id-ID", {
             maximumFractionDigits: 4
         }) + " gram";
+    }
+
+    function formatGramFixed(n) {
+        return (Number(n) || 0).toFixed(4).replace(".", ",") + " gr";
     }
 
     function getLocalDateString(date = new Date()) {
@@ -1197,11 +1752,38 @@ body{
     }
 
     /* =====================================================
-       HARGA EMAS, RIWAYAT TANGGAL & MODE MANUAL
+       STATUS BANNER (PENGGANTI ALERT)
+    ===================================================== */
+    const statusBanner = document.getElementById("statusBanner");
+    const statusBannerText = document.getElementById("statusBannerText");
+    const closeBannerBtn = document.getElementById("closeBannerBtn");
+    let bannerTimer = null;
+
+    function showBanner(message, type = "success", autoHideMs = 5000) {
+        statusBannerText.textContent = message;
+        statusBanner.className = `status-banner show ${type}`;
+
+        if (bannerTimer) clearTimeout(bannerTimer);
+        if (autoHideMs > 0) {
+            bannerTimer = setTimeout(() => {
+                statusBanner.classList.remove("show");
+            }, autoHideMs);
+        }
+    }
+
+    closeBannerBtn.addEventListener("click", () => {
+        statusBanner.classList.remove("show");
+    });
+
+    /* =====================================================
+       HARGA EMAS, PORTOFOLIO & RIWAYAT TANGGAL
     ===================================================== */
     let hargaPerGram = 0;
     let hargaDatabase = 0;
+    let latestHargaJual001 = 0;
     let historyPrices = {};
+    let purchaseDatesSet = new Set();
+    let latestPortfolio = null;
     let manualMode = false;
 
     const hargaBeliEl = document.getElementById("hargaBeli");
@@ -1211,6 +1793,7 @@ body{
     const editBtn = document.getElementById("editHargaBtn");
     const saveBtnHarga = document.getElementById("saveHargaBtn");
     const resetBtnHarga = document.getElementById("resetHargaBtn");
+    const dupDatePill = document.getElementById("dupDatePill");
 
     function updateDisplayedPrices(harga001, statusText = "", statusColor = "#64748b") {
         hargaPerGram = harga001 * 100;
@@ -1221,7 +1804,17 @@ body{
         recalculateTotal();
     }
 
+    function checkDuplicateDate(dateStr) {
+        const key = normalizeDateKey(dateStr);
+        if (key && purchaseDatesSet.has(key)) {
+            dupDatePill.classList.add("show");
+        } else {
+            dupDatePill.classList.remove("show");
+        }
+    }
+
     function applyPriceByDate(dateStr) {
+        checkDuplicateDate(dateStr);
         if (manualMode) return;
 
         const key = normalizeDateKey(dateStr);
@@ -1245,8 +1838,45 @@ body{
             hargaBeliEl.innerText = "Rp 0";
             harga1GramEl.innerText = "Rp 0";
             hargaStatusEl.textContent = "Data harga belum tersedia";
-            hargaStatusEl.style.color = "#e53935";
+            hargaStatusEl.style.color = "#dc2626";
         }
+    }
+
+    function renderRecentPurchases(asetItems) {
+        const tbody = document.getElementById("recentPurchasesBody");
+        if (!tbody) return;
+
+        const purchases = [...asetItems]
+            .filter(item => (Number(item.aset) || 0) > 0 || (Number(item.biaya_pembelian) || 0) > 0)
+            .sort((a, b) => new Date(b.tanggal_aset).getTime() - new Date(a.tanggal_aset).getTime())
+            .slice(0, 5);
+
+        if (!purchases.length) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="empty-recent">Belum ada catatan pembelian emas.</td>
+                </tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = purchases.map(item => {
+            const tgl = new Date(item.tanggal_aset).toLocaleDateString("id-ID", {
+                day: "numeric",
+                month: "short",
+                year: "numeric"
+            });
+
+            return `
+                <tr>
+                    <td>${tgl}</td>
+                    <td class="num num-tabular">${formatRupiah(item.harga_beli)}</td>
+                    <td class="num num-tabular"><span class="gram-pill">+${formatGramFixed(item.aset)}</span></td>
+                    <td class="num num-tabular" style="font-weight:600;">${formatRupiah(item.biaya_pembelian)}</td>
+                    <td class="num num-tabular" style="font-weight:600;">${formatGramFixed(item.total_aset)}</td>
+                </tr>
+            `;
+        }).join("");
     }
 
     async function loadHargaDanHistory() {
@@ -1256,16 +1886,33 @@ body{
             fetch("/api/data-aset")
         ]);
 
+        purchaseDatesSet.clear();
+        let asetItems = [];
+
         if (asetRes.status === "fulfilled" && asetRes.value.ok) {
             try {
                 const asetList = await asetRes.value.json();
-                const items = Array.isArray(asetList) ? asetList : (asetList?.data || []);
-                items.forEach(item => {
+                asetItems = Array.isArray(asetList) ? asetList : (asetList?.data || []);
+
+                asetItems.forEach(item => {
                     const key = normalizeDateKey(item.tanggal_aset);
                     if (key && item.harga_beli) {
                         historyPrices[key] = Number(item.harga_beli);
                     }
+                    if (key && ((Number(item.aset) || 0) > 0 || (Number(item.biaya_pembelian) || 0) > 0)) {
+                        purchaseDatesSet.add(key);
+                    }
                 });
+
+                if (asetItems.length > 0) {
+                    const sortedAset = [...asetItems].sort(
+                        (a, b) => new Date(b.tanggal_aset).getTime() - new Date(a.tanggal_aset).getTime()
+                    );
+                    latestPortfolio = sortedAset[0];
+                    if (latestPortfolio && latestPortfolio.harga_jual) {
+                        latestHargaJual001 = Number(latestPortfolio.harga_jual) || 0;
+                    }
+                }
             } catch (err) {
                 console.error("Error parsing /api/data-aset:", err);
             }
@@ -1281,6 +1928,12 @@ body{
                         historyPrices[key] = Number(item.harga_beli);
                     }
                 });
+                if (!latestHargaJual001 && items.length > 0) {
+                    const sortedHist = [...items].sort(
+                        (a, b) => new Date(b.tanggal).getTime() - new Date(a.tanggal).getTime()
+                    );
+                    latestHargaJual001 = Number(sortedHist[0].harga_jual) || 0;
+                }
             } catch (err) {
                 console.error("Error parsing /api/history:", err);
             }
@@ -1291,6 +1944,9 @@ body{
                 const data = await hargaRes.value.json();
                 if (data && data.harga_beli) {
                     hargaDatabase = Number(data.harga_beli);
+                    if (data.harga_jual) {
+                        latestHargaJual001 = Number(data.harga_jual);
+                    }
                     const key = normalizeDateKey(data.tanggal);
                     if (key && !historyPrices[key]) {
                         historyPrices[key] = hargaDatabase;
@@ -1301,6 +1957,7 @@ body{
             }
         }
 
+        renderRecentPurchases(asetItems);
         applyPriceByDate(tanggalInput.value);
     }
 
@@ -1315,16 +1972,25 @@ body{
         manualInput.focus();
     });
 
-    saveBtnHarga.addEventListener("click", () => {
+    function applyManualPrice() {
         const manual = Number(manualInput.value);
 
         if (manual <= 0) {
-            alert("Masukkan harga yang valid");
+            showBanner("Masukkan harga 0,01 gram yang valid.", "error");
+            manualInput.focus();
             return;
         }
 
         manualMode = true;
         updateDisplayedPrices(manual, "Mode harga manual aktif", "#1f86ff");
+    }
+
+    saveBtnHarga.addEventListener("click", applyManualPrice);
+    manualInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            applyManualPrice();
+        }
     });
 
     resetBtnHarga.addEventListener("click", () => {
@@ -1409,7 +2075,9 @@ body{
         applyPriceByDate(tanggalInput.value);
     }
 
-    tanggalInput.value = getLocalDateString();
+    const todayLocal = getLocalDateString();
+    tanggalInput.value = todayLocal;
+    tanggalInput.max = todayLocal;
     formatTanggal(tanggalInput.value);
 
     tanggalInput.addEventListener("change", handleTanggalChange);
@@ -1422,7 +2090,7 @@ body{
     });
 
     /* =====================================================
-       KALKULATOR TAB GRAM / HARGA
+       KALKULATOR TAB GRAM / HARGA + SIMULASI PORTOFOLIO
     ===================================================== */
     const tabGram = document.getElementById("tabGram");
     const tabHarga = document.getElementById("tabHarga");
@@ -1432,23 +2100,102 @@ body{
     const hargaInput = document.getElementById("hargaInput");
     const totalTitle = document.getElementById("totalTitle");
     const totalText = document.getElementById("totalText");
+    const totalCounterpart = document.getElementById("totalCounterpart");
+
+    const simTotalGramEl = document.getElementById("simTotalGram");
+    const simPrevGramEl = document.getElementById("simPrevGram");
+    const simAvgModalEl = document.getElementById("simAvgModal");
+    const simAvgDiffEl = document.getElementById("simAvgDiff");
+    const simBuybackValEl = document.getElementById("simBuybackVal");
+    const simSpreadDiffEl = document.getElementById("simSpreadDiff");
 
     function isGramMode() {
         return tabGram.classList.contains("active");
     }
 
+    function getCurrentPurchaseValues() {
+        let biayaPembelian = 0;
+        let aset = 0;
+
+        if (isGramMode()) {
+            aset = Math.max(0, parseFloat(gramInput.value) || 0);
+            biayaPembelian = Math.round(aset * hargaPerGram);
+        } else {
+            biayaPembelian = Math.max(0, Math.round(parseFloat(hargaInput.value) || 0));
+            aset = hargaPerGram > 0 ? Number((biayaPembelian / hargaPerGram).toFixed(4)) : 0;
+        }
+
+        return { biayaPembelian, aset };
+    }
+
+    function updatePortfolioSimulation(aset, biayaPembelian) {
+        const prevAset = latestPortfolio ? (Number(latestPortfolio.total_aset) || 0) : 0;
+        const prevModal = latestPortfolio ? (Number(latestPortfolio.total_modal) || 0) : 0;
+        const prevAvg001 = prevAset > 0 ? prevModal / (prevAset * 100) : 0;
+
+        const nextAset = prevAset + aset;
+        const nextModal = prevModal + biayaPembelian;
+        const nextAvg001 = nextAset > 0 ? nextModal / (nextAset * 100) : 0;
+
+        // 1. Total Emas Setelah Beli
+        simTotalGramEl.textContent = formatGramFixed(nextAset);
+        simPrevGramEl.textContent = prevAset > 0
+            ? `Saat ini: ${formatGramFixed(prevAset)}`
+            : "Portofolio awal: 0,0000 gr";
+
+        // 2. Rata-Rata Modal Baru (/ 0,01 gr)
+        simAvgModalEl.textContent = nextAvg001 > 0 ? formatRupiah(nextAvg001) : "-";
+        if (prevAvg001 > 0 && aset > 0) {
+            const diffAvg = Math.round(nextAvg001) - Math.round(prevAvg001);
+            if (diffAvg < 0) {
+                simAvgDiffEl.textContent = `Turun ${formatRupiah(Math.abs(diffAvg))} (avg down)`;
+                simAvgDiffEl.className = "impact-sub down-good num-tabular";
+            } else if (diffAvg > 0) {
+                simAvgDiffEl.textContent = `Naik +${formatRupiah(diffAvg)} (avg up)`;
+                simAvgDiffEl.className = "impact-sub up-warn num-tabular";
+            } else {
+                simAvgDiffEl.textContent = `Tetap (${formatRupiah(prevAvg001)})`;
+                simAvgDiffEl.className = "impact-sub num-tabular";
+            }
+        } else if (prevAvg001 > 0) {
+            simAvgDiffEl.textContent = `Saat ini: ${formatRupiah(prevAvg001)}`;
+            simAvgDiffEl.className = "impact-sub num-tabular";
+        } else {
+            simAvgDiffEl.textContent = "Rata-rata modal perdana";
+            simAvgDiffEl.className = "impact-sub num-tabular";
+        }
+
+        // 3. Nilai Buyback & Selisih Spread Awal
+        const jualPerGram = latestHargaJual001 * 100;
+        const buybackVal = Math.round(aset * jualPerGram);
+        simBuybackValEl.textContent = formatRupiah(buybackVal);
+
+        if (biayaPembelian > 0 && jualPerGram > 0) {
+            const spreadDiff = buybackVal - biayaPembelian;
+            const spreadPct = (spreadDiff / biayaPembelian) * 100;
+            const sign = spreadDiff > 0 ? "+" : "";
+            simSpreadDiffEl.textContent = `Selisih awal: ${formatRupiah(spreadDiff, true)} (${sign}${spreadPct.toFixed(2).replace(".", ",")}%)`;
+        } else {
+            simSpreadDiffEl.textContent = latestHargaJual001 > 0
+                ? `Buyback: ${formatRupiah(latestHargaJual001)} / 0,01 gr`
+                : "Harga buyback belum tersedia";
+        }
+    }
+
     function recalculateTotal() {
+        const { biayaPembelian, aset } = getCurrentPurchaseValues();
+
         if (isGramMode()) {
             totalTitle.textContent = "Total Biaya Pembelian";
-            const gram = parseFloat(gramInput.value) || 0;
-            const total = gram * hargaPerGram;
-            totalText.textContent = formatRupiah(total);
+            totalText.textContent = formatRupiah(biayaPembelian);
+            totalCounterpart.textContent = `Setara ${formatGramDisplay(aset)}`;
         } else {
             totalTitle.textContent = "Estimasi Berat Emas";
-            const harga = parseFloat(hargaInput.value) || 0;
-            const gram = hargaPerGram > 0 ? harga / hargaPerGram : 0;
-            totalText.textContent = formatGramDisplay(gram);
+            totalText.textContent = formatGramDisplay(aset);
+            totalCounterpart.textContent = `Dana pembelian ${formatRupiah(biayaPembelian)}`;
         }
+
+        updatePortfolioSimulation(aset, biayaPembelian);
     }
 
     tabGram.addEventListener("click", () => {
@@ -1481,40 +2228,88 @@ body{
     }
 
     /* =====================================================
-       SIMPAN & RESET FORM
+       KONFIRMASI, SIMPAN & RESET FORM
     ===================================================== */
     const saveBtn = document.getElementById("saveBtn");
     const resetBtn = document.getElementById("resetBtn");
+    const confirmModal = document.getElementById("confirmModal");
+    const cancelConfirmBtn = document.getElementById("cancelConfirmBtn");
+    const acceptConfirmBtn = document.getElementById("acceptConfirmBtn");
+    const modalDupWarn = document.getElementById("modalDupWarn");
 
-    saveBtn.addEventListener("click", simpanData);
+    let pendingPayload = null;
+
+    saveBtn.addEventListener("click", openConfirmModal);
     resetBtn.addEventListener("click", resetForm);
 
-    async function simpanData() {
+    function openConfirmModal() {
         if (hargaPerGram <= 0) {
-            alert("Harga emas belum tersedia. Muat ulang halaman atau gunakan Edit Manual.");
+            showBanner("Harga emas belum tersedia. Muat ulang halaman atau gunakan Edit Manual.", "error");
             return;
         }
 
-        let biayaPembelian = 0;
-        let aset = 0;
-
-        if (isGramMode()) {
-            aset = parseFloat(gramInput.value) || 0;
-            biayaPembelian = Math.round(aset * hargaPerGram);
-        } else {
-            biayaPembelian = Math.round(parseFloat(hargaInput.value) || 0);
-            aset = Number((biayaPembelian / hargaPerGram).toFixed(4));
-        }
+        const { biayaPembelian, aset } = getCurrentPurchaseValues();
 
         if (biayaPembelian <= 0 || aset <= 0) {
-            alert("Masukkan jumlah pembelian yang valid");
+            showBanner("Masukkan jumlah pembelian yang valid terlebih dahulu.", "error");
             return;
         }
 
         if (!tanggalInput.value) {
-            alert("Pilih tanggal pembelian terlebih dahulu");
+            showBanner("Pilih tanggal pembelian terlebih dahulu.", "error");
             return;
         }
+
+        pendingPayload = {
+            biaya_pembelian: biayaPembelian,
+            aset: aset,
+            tanggal_beli: tanggalInput.value
+        };
+
+        const harga001 = hargaPerGram / 100;
+        const modeTag = manualMode ? " (Manual)" : "";
+
+        document.getElementById("modalTanggal").textContent = tanggalText.textContent;
+        document.getElementById("modalHargaSatuan").textContent = `${formatRupiah(harga001)}${modeTag}`;
+        document.getElementById("modalBerat").textContent = formatGramFixed(aset);
+        document.getElementById("modalTotalBiaya").textContent = formatRupiah(biayaPembelian);
+
+        const dateKey = normalizeDateKey(tanggalInput.value);
+        if (dateKey && purchaseDatesSet.has(dateKey)) {
+            modalDupWarn.classList.add("show");
+        } else {
+            modalDupWarn.classList.remove("show");
+        }
+
+        confirmModal.classList.add("show");
+    }
+
+    function closeConfirmModal() {
+        confirmModal.classList.remove("show");
+        pendingPayload = null;
+    }
+
+    cancelConfirmBtn.addEventListener("click", closeConfirmModal);
+
+    confirmModal.addEventListener("click", (e) => {
+        if (e.target === confirmModal) {
+            closeConfirmModal();
+        }
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && confirmModal.classList.contains("show")) {
+            closeConfirmModal();
+        }
+    });
+
+    acceptConfirmBtn.addEventListener("click", executeSimpanData);
+
+    async function executeSimpanData() {
+        if (!pendingPayload) return;
+
+        const payload = { ...pendingPayload };
+        closeConfirmModal();
 
         saveBtn.disabled = true;
         saveBtn.textContent = "Menyimpan...";
@@ -1526,25 +2321,26 @@ body{
                 headers: {
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify({
-                    biaya_pembelian: biayaPembelian,
-                    aset: aset,
-                    tanggal_beli: tanggalInput.value
-                })
+                body: JSON.stringify(payload)
             });
 
             const result = await response.json();
 
             if (response.ok) {
-                alert("Data berhasil disimpan");
+                showBanner(
+                    `Pembelian ${formatGramFixed(payload.aset)} (${formatRupiah(payload.biaya_pembelian)}) berhasil disimpan.`,
+                    "success",
+                    6000
+                );
                 resetForm();
+                await loadHargaDanHistory();
             } else {
                 console.error(result);
-                alert(result.message || "Gagal menyimpan data");
+                showBanner(result.message || "Gagal menyimpan data investasi.", "error");
             }
         } catch (err) {
             console.error(err);
-            alert("Server error");
+            showBanner("Terjadi gangguan koneksi ke server saat menyimpan data.", "error");
         } finally {
             saveBtn.disabled = false;
             saveBtn.textContent = "Simpan Data";
