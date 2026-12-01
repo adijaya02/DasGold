@@ -1,7 +1,5 @@
 import { getSessionUser } from "./lib/auth.js";
 
-const ASET_TABLE = process.env.SUPABASE_ASET_TABLE || "data_aset";
-
 function formatRupiah(value, withPlus = false) {
     const num = Math.round(Number(value) || 0);
     if (num < 0) {
@@ -61,7 +59,6 @@ export default async function handler(req, res) {
         return res.status(405).json({ success: false, message: "Method not allowed" });
     }
 
-    // Jika CRON_SECRET diatur di Vercel, validasi header Cron atau sesi Admin
     if (process.env.CRON_SECRET) {
         const authHeader = req.headers.authorization || "";
         const isCron = authHeader === `Bearer ${process.env.CRON_SECRET}`;
@@ -94,52 +91,56 @@ export default async function handler(req, res) {
     }
 
     try {
-        const [asetRows, historyRows] = await Promise.all([
+        const [hargaRows, asetRows, investasiRows] = await Promise.all([
             fetchSupabase(
                 supabaseUrl,
                 supabaseKey,
-                `${ASET_TABLE}?select=*&order=tanggal_aset.desc,id.desc&limit=60`
+                "harga_emas?select=tanggal,harga_beli,harga_jual&order=tanggal.desc,id.desc&limit=30"
             ),
             fetchSupabase(
                 supabaseUrl,
                 supabaseKey,
-                `history?select=tanggal,harga_beli,harga_jual&order=tanggal.desc&limit=30`
+                "data_aset?select=tanggal_aset,total_modal,total_aset,jumlah_uang_aplikasi,untung_rugi&order=tanggal_aset.desc,id.desc&limit=1"
+            ),
+            fetchSupabase(
+                supabaseUrl,
+                supabaseKey,
+                "investasi?select=aset,biaya_pembelian,tanggal_beli&order=tanggal_beli.desc,id.desc&limit=50"
             )
         ]);
 
-        if (asetRows.length === 0 && historyRows.length === 0) {
+        if (hargaRows.length === 0 && asetRows.length === 0) {
             return res.status(404).json({
                 success: false,
                 message: "Belum ada data emas di database"
             });
         }
 
+        const latestHarga = hargaRows[0] || {};
         const latestAset = asetRows[0] || {};
-        const latestHist = historyRows[0] || {};
 
-        const latestDate =
-            toDateOnly(latestHist.tanggal) || toDateOnly(latestAset.tanggal_aset);
-        const hargaBeliNow =
-            Number(latestHist.harga_beli) || Number(latestAset.harga_beli) || 0;
-        const hargaJualNow =
-            Number(latestHist.harga_jual) || Number(latestAset.harga_jual) || 0;
+        const tglHarga = toDateOnly(latestHarga.tanggal);
+        const tglAset = toDateOnly(latestAset.tanggal_aset);
+        const latestDate = tglHarga >= tglAset ? tglHarga : tglAset;
+
+        const hargaBeliNow = Number(latestHarga.harga_beli) || 0;
+        const hargaJualNow = Number(latestHarga.harga_jual) || 0;
         const spreadNow = Math.max(0, hargaBeliNow - hargaJualNow);
         const spreadPct = hargaBeliNow > 0 ? (spreadNow / hargaBeliNow) * 100 : 0;
 
-        // Cari pembanding harga sekitar 7 hari lalu
+        // Pembanding harga 7 hari lalu dari tabel harga_emas
         const refDateObj = latestDate ? new Date(`${latestDate}T00:00:00Z`) : new Date();
         const sevenDaysAgoObj = new Date(refDateObj.getTime() - 7 * 24 * 60 * 60 * 1000);
         const sevenDaysAgoStr = sevenDaysAgoObj.toISOString().slice(0, 10);
 
-        const priceSource = historyRows.length > 0 ? historyRows : asetRows;
         const prevWeekRow =
-            priceSource.find((r) => {
-                const d = toDateOnly(r.tanggal || r.tanggal_aset);
+            hargaRows.find((r) => {
+                const d = toDateOnly(r.tanggal);
                 return d && d <= sevenDaysAgoStr;
-            }) || priceSource[priceSource.length - 1];
+            }) || hargaRows[hargaRows.length - 1] || latestHarga;
 
-        const hargaBeliPrev = Number(prevWeekRow?.harga_beli) || hargaBeliNow;
-        const hargaJualPrev = Number(prevWeekRow?.harga_jual) || hargaJualNow;
+        const hargaBeliPrev = Number(prevWeekRow.harga_beli) || hargaBeliNow;
+        const hargaJualPrev = Number(prevWeekRow.harga_jual) || hargaJualNow;
 
         const diffBeli = hargaBeliNow - hargaBeliPrev;
         const pctBeli = hargaBeliPrev > 0 ? (diffBeli / hargaBeliPrev) * 100 : 0;
@@ -147,21 +148,23 @@ export default async function handler(req, res) {
         const diffJual = hargaJualNow - hargaJualPrev;
         const pctJual = hargaJualPrev > 0 ? (diffJual / hargaJualPrev) * 100 : 0;
 
-        // Data portofolio terbaru
+        // Rekap portofolio dari tabel data_aset
         const totalAset = Number(latestAset.total_aset) || 0;
         const totalModal = Number(latestAset.total_modal) || 0;
         const nilaiAplikasi =
-            Number(latestAset.jumlah_uang_aplikasi) ||
-            Math.round(totalAset * 100 * hargaJualNow);
-        const untungRugi = nilaiAplikasi - totalModal;
+            latestAset.jumlah_uang_aplikasi !== null && latestAset.jumlah_uang_aplikasi !== undefined
+                ? Number(latestAset.jumlah_uang_aplikasi)
+                : Math.round(totalAset * 100 * hargaJualNow);
+        const untungRugi =
+            latestAset.untung_rugi !== null && latestAset.untung_rugi !== undefined
+                ? Number(latestAset.untung_rugi)
+                : nilaiAplikasi - totalModal;
         const roiPct = totalModal > 0 ? (untungRugi / totalModal) * 100 : 0;
 
-        // Hitung transaksi pembelian dalam 7 hari terakhir
-        const weeklyBuys = asetRows.filter((r) => {
-            const d = toDateOnly(r.tanggal_aset);
-            const gram = Number(r.aset) || 0;
-            const biaya = Number(r.biaya_pembelian) || 0;
-            return d && d > sevenDaysAgoStr && (gram > 0 || biaya > 0);
+        // Transaksi pembelian 7 hari terakhir dari tabel investasi
+        const weeklyBuys = investasiRows.filter((r) => {
+            const d = toDateOnly(r.tanggal_beli);
+            return d && d > sevenDaysAgoStr;
         });
 
         const weeklyAddedGram = weeklyBuys.reduce(
