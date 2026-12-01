@@ -1,5 +1,8 @@
 import { getSessionUser } from "./lib/auth.js";
 
+const START_DATE = "2026-10-01";
+const END_DATE = "2026-12-01";
+
 function formatRupiah(value, withPlus = false) {
     const num = Math.round(Number(value) || 0);
     if (num < 0) {
@@ -39,6 +42,24 @@ function formatTanggalSingkat(dateStr) {
     });
 }
 
+function getMondayDates(fromStr, untilStr) {
+    const start = new Date(`${fromStr}T00:00:00Z`);
+    const end = new Date(`${untilStr}T00:00:00Z`);
+    const offsetToMonday = (8 - start.getUTCDay()) % 7;
+    const cursor = new Date(start.getTime() + offsetToMonday * 24 * 60 * 60 * 1000);
+    const mondays = [];
+
+    while (cursor <= end) {
+        mondays.push(cursor.toISOString().slice(0, 10));
+        cursor.setUTCDate(cursor.getUTCDate() + 7);
+    }
+    return mondays;
+}
+
+function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 async function fetchSupabase(supabaseUrl, supabaseKey, path) {
     const res = await fetch(`${supabaseUrl}/rest/v1/${path}`, {
         headers: {
@@ -51,6 +72,24 @@ async function fetchSupabase(supabaseUrl, supabaseKey, path) {
         throw new Error(`Supabase error (${res.status}): ${JSON.stringify(data)}`);
     }
     return Array.isArray(data) ? data : [];
+}
+
+async function sendTelegramMessage(botToken, chatId, text) {
+    const tgRes = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            chat_id: chatId,
+            text,
+            parse_mode: "HTML",
+            disable_web_page_preview: true
+        })
+    });
+
+    const tgData = await tgRes.json();
+    if (!tgRes.ok || !tgData.ok) {
+        throw new Error(`Telegram API error: ${tgData.description || JSON.stringify(tgData)}`);
+    }
 }
 
 export default async function handler(req, res) {
@@ -75,17 +114,10 @@ export default async function handler(req, res) {
     const supabaseUrl =
         process.env.SUPABASE_URL || "https://zasjkgrmcvigblpyqsff.supabase.co";
 
-    if (!botToken || !chatId) {
+    if (!botToken || !chatId || !supabaseKey) {
         return res.status(500).json({
             success: false,
-            message: "TELEGRAM_BOT_TOKEN atau TELEGRAM_CHAT_ID belum diatur di Vercel"
-        });
-    }
-
-    if (!supabaseKey) {
-        return res.status(500).json({
-            success: false,
-            message: "SUPABASE_KEY belum diatur di Vercel"
+            message: "Environment variables di Vercel belum lengkap"
         });
     }
 
@@ -94,109 +126,111 @@ export default async function handler(req, res) {
             fetchSupabase(
                 supabaseUrl,
                 supabaseKey,
-                "harga_emas?select=tanggal,harga_jual&order=tanggal.desc,id.desc&limit=1"
+                "harga_emas?select=tanggal,harga_jual&order=tanggal.asc,id.asc&limit=1000"
             ),
             fetchSupabase(
                 supabaseUrl,
                 supabaseKey,
-                "data_aset?select=tanggal_aset,total_modal,total_aset,jumlah_uang_aplikasi,untung_rugi&order=tanggal_aset.desc,id.desc&limit=1"
+                "data_aset?select=tanggal_aset,total_modal,total_aset,jumlah_uang_aplikasi,untung_rugi&order=tanggal_aset.asc,id.asc&limit=1000"
             ),
             fetchSupabase(
                 supabaseUrl,
                 supabaseKey,
-                "investasi?select=aset,tanggal_beli&order=tanggal_beli.desc,id.desc&limit=50"
+                "investasi?select=aset,biaya_pembelian,tanggal_beli&order=tanggal_beli.asc,id.asc&limit=1000"
             )
         ]);
 
-        if (asetRows.length === 0) {
-            return res.status(404).json({
-                success: false,
-                message: "Belum ada data portofolio di database"
-            });
-        }
-
-        const latestHarga = hargaRows[0] || {};
-        const latestAset = asetRows[0] || {};
-
-        const tglHarga = toDateOnly(latestHarga.tanggal);
-        const tglAset = toDateOnly(latestAset.tanggal_aset);
-        const latestDate = tglHarga >= tglAset ? tglHarga : tglAset;
-
-        const hargaJualNow = Number(latestHarga.harga_jual) || 0;
-        const totalAset = Number(latestAset.total_aset) || 0;
-        const totalModal = Number(latestAset.total_modal) || 0;
-        const nilaiAplikasi =
-            latestAset.jumlah_uang_aplikasi !== null && latestAset.jumlah_uang_aplikasi !== undefined
-                ? Number(latestAset.jumlah_uang_aplikasi)
-                : Math.round(totalAset * 100 * hargaJualNow);
-        const untungRugi =
-            latestAset.untung_rugi !== null && latestAset.untung_rugi !== undefined
-                ? Number(latestAset.untung_rugi)
-                : nilaiAplikasi - totalModal;
-        const roiPct = totalModal > 0 ? (untungRugi / totalModal) * 100 : 0;
-
-        // Cek pembelian baru dalam 7 hari terakhir
-        const refDateObj = latestDate ? new Date(`${latestDate}T00:00:00Z`) : new Date();
-        const sevenDaysAgoStr = new Date(
-            refDateObj.getTime() - 7 * 24 * 60 * 60 * 1000
-        )
-            .toISOString()
-            .slice(0, 10);
-
-        const weeklyBuys = investasiRows.filter((r) => {
-            const d = toDateOnly(r.tanggal_beli);
-            return d && d > sevenDaysAgoStr;
-        });
-
-        const weeklyAddedGram = weeklyBuys.reduce(
-            (sum, r) => sum + (Number(r.aset) || 0),
-            0
-        );
-
-        const statusEmoji = untungRugi >= 0 ? "🟢" : "🔴";
         const host = req.headers.host || "das-gold-black.vercel.app";
+        const mondays = getMondayDates(START_DATE, END_DATE);
+        const sentDates = [];
 
-        const lines = [
-            `📊 <b>GoldDash</b> • ${formatTanggalSingkat(latestDate)}`,
-            ``,
-            `• Emas: <b>${formatGram(totalAset)} gr</b>`,
-            `• Modal: ${formatRupiah(totalModal)}`,
-            `• Aset: <b>${formatRupiah(nilaiAplikasi)}</b>`,
-            `• Untung/Rugi: ${statusEmoji} <b>${formatRupiah(untungRugi, true)} (${formatPct(roiPct)})</b>`
-        ];
+        for (const targetDate of mondays) {
+            const validHarga = hargaRows.filter((r) => toDateOnly(r.tanggal) <= targetDate);
+            const latestHarga = validHarga[validHarga.length - 1] || hargaRows[0] || {};
+            const hargaJual = Number(latestHarga.harga_jual) || 0;
 
-        if (weeklyBuys.length > 0) {
-            lines.push(
-                `• Minggu ini: <b>+${formatGram(weeklyAddedGram)} gr</b> (${weeklyBuys.length}x beli)`
-            );
-        }
+            const validAset = asetRows.filter((r) => toDateOnly(r.tanggal_aset) <= targetDate);
+            const latestAset = validAset[validAset.length - 1] || null;
 
-        lines.push(``, `🔗 <a href="https://${host}/dashboard.html">Buka Dashboard</a>`);
+            let totalAset = 0;
+            let totalModal = 0;
+            let nilaiAplikasi = 0;
+            let untungRugi = 0;
 
-        const tgRes = await fetch(
-            `https://api.telegram.org/bot${botToken}/sendMessage`,
-            {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    chat_id: chatId,
-                    text: lines.join("\n"),
-                    parse_mode: "HTML",
-                    disable_web_page_preview: true
-                })
+            if (latestAset) {
+                totalAset = Number(latestAset.total_aset) || 0;
+                totalModal = Number(latestAset.total_modal) || 0;
+                const exactMatch = toDateOnly(latestAset.tanggal_aset) === targetDate;
+
+                if (exactMatch && latestAset.jumlah_uang_aplikasi != null) {
+                    nilaiAplikasi = Number(latestAset.jumlah_uang_aplikasi);
+                    untungRugi =
+                        latestAset.untung_rugi != null
+                            ? Number(latestAset.untung_rugi)
+                            : nilaiAplikasi - totalModal;
+                } else {
+                    nilaiAplikasi = Math.round(totalAset * 100 * hargaJual);
+                    untungRugi = nilaiAplikasi - totalModal;
+                }
+            } else {
+                const pastBuys = investasiRows.filter(
+                    (r) => toDateOnly(r.tanggal_beli) <= targetDate
+                );
+                totalAset = pastBuys.reduce((sum, r) => sum + (Number(r.aset) || 0), 0);
+                totalModal = pastBuys.reduce(
+                    (sum, r) => sum + (Number(r.biaya_pembelian) || 0),
+                    0
+                );
+                nilaiAplikasi = Math.round(totalAset * 100 * hargaJual);
+                untungRugi = nilaiAplikasi - totalModal;
             }
-        );
 
-        const tgData = await tgRes.json();
-        if (!tgRes.ok || !tgData.ok) {
-            throw new Error(
-                `Telegram API error: ${tgData.description || JSON.stringify(tgData)}`
+            if (totalAset <= 0 && totalModal <= 0) continue;
+
+            const roiPct = totalModal > 0 ? (untungRugi / totalModal) * 100 : 0;
+            const sevenDaysAgoStr = new Date(
+                new Date(`${targetDate}T00:00:00Z`).getTime() - 7 * 24 * 60 * 60 * 1000
+            )
+                .toISOString()
+                .slice(0, 10);
+
+            const weeklyBuys = investasiRows.filter((r) => {
+                const d = toDateOnly(r.tanggal_beli);
+                return d && d > sevenDaysAgoStr && d <= targetDate;
+            });
+            const weeklyAddedGram = weeklyBuys.reduce(
+                (sum, r) => sum + (Number(r.aset) || 0),
+                0
             );
+
+            const statusEmoji = untungRugi >= 0 ? "🟢" : "🔴";
+            const lines = [
+                `📊 <b>GoldDash</b> • ${formatTanggalSingkat(targetDate)}`,
+                ``,
+                `• Emas: <b>${formatGram(totalAset)} gr</b>`,
+                `• Modal: ${formatRupiah(totalModal)}`,
+                `• Aset: <b>${formatRupiah(nilaiAplikasi)}</b>`,
+                `• Untung/Rugi: ${statusEmoji} <b>${formatRupiah(untungRugi, true)} (${formatPct(roiPct)})</b>`
+            ];
+
+            if (weeklyBuys.length > 0) {
+                lines.push(
+                    `• Minggu ini: <b>+${formatGram(weeklyAddedGram)} gr</b> (${weeklyBuys.length}x beli)`
+                );
+            }
+
+            lines.push(``, `🔗 <a href="https://${host}/dashboard.html">Buka Dashboard</a>`);
+
+            await sendTelegramMessage(botToken, chatId, lines.join("\n"));
+            sentDates.push(targetDate);
+            await sleep(350);
         }
 
         return res.status(200).json({
             success: true,
-            message: "Notifikasi ringkasan mingguan berhasil dikirim ke Telegram"
+            total_sent: sentDates.length,
+            dates: sentDates,
+            message: `${sentDates.length} rekap mingguan Oktober-November berhasil dikirim ke Telegram`
         });
     } catch (err) {
         console.error("WEEKLY SUMMARY ERROR:", err);
