@@ -27,14 +27,13 @@ function toDateOnly(raw) {
     return isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 10);
 }
 
-function formatTanggalIndo(dateStr) {
+function formatTanggalSingkat(dateStr) {
     if (!dateStr) return "-";
     const [y, m, d] = dateStr.split("-").map(Number);
     const dateObj = new Date(Date.UTC(y, m - 1, d));
     return dateObj.toLocaleDateString("id-ID", {
-        weekday: "long",
         day: "numeric",
-        month: "long",
+        month: "short",
         year: "numeric",
         timeZone: "UTC"
     });
@@ -95,7 +94,7 @@ export default async function handler(req, res) {
             fetchSupabase(
                 supabaseUrl,
                 supabaseKey,
-                "harga_emas?select=tanggal,harga_beli,harga_jual&order=tanggal.desc,id.desc&limit=30"
+                "harga_emas?select=tanggal,harga_jual&order=tanggal.desc,id.desc&limit=1"
             ),
             fetchSupabase(
                 supabaseUrl,
@@ -105,14 +104,14 @@ export default async function handler(req, res) {
             fetchSupabase(
                 supabaseUrl,
                 supabaseKey,
-                "investasi?select=aset,biaya_pembelian,tanggal_beli&order=tanggal_beli.desc,id.desc&limit=50"
+                "investasi?select=aset,tanggal_beli&order=tanggal_beli.desc,id.desc&limit=50"
             )
         ]);
 
-        if (hargaRows.length === 0 && asetRows.length === 0) {
+        if (asetRows.length === 0) {
             return res.status(404).json({
                 success: false,
-                message: "Belum ada data emas di database"
+                message: "Belum ada data portofolio di database"
             });
         }
 
@@ -123,32 +122,7 @@ export default async function handler(req, res) {
         const tglAset = toDateOnly(latestAset.tanggal_aset);
         const latestDate = tglHarga >= tglAset ? tglHarga : tglAset;
 
-        const hargaBeliNow = Number(latestHarga.harga_beli) || 0;
         const hargaJualNow = Number(latestHarga.harga_jual) || 0;
-        const spreadNow = Math.max(0, hargaBeliNow - hargaJualNow);
-        const spreadPct = hargaBeliNow > 0 ? (spreadNow / hargaBeliNow) * 100 : 0;
-
-        // Pembanding harga 7 hari lalu dari tabel harga_emas
-        const refDateObj = latestDate ? new Date(`${latestDate}T00:00:00Z`) : new Date();
-        const sevenDaysAgoObj = new Date(refDateObj.getTime() - 7 * 24 * 60 * 60 * 1000);
-        const sevenDaysAgoStr = sevenDaysAgoObj.toISOString().slice(0, 10);
-
-        const prevWeekRow =
-            hargaRows.find((r) => {
-                const d = toDateOnly(r.tanggal);
-                return d && d <= sevenDaysAgoStr;
-            }) || hargaRows[hargaRows.length - 1] || latestHarga;
-
-        const hargaBeliPrev = Number(prevWeekRow.harga_beli) || hargaBeliNow;
-        const hargaJualPrev = Number(prevWeekRow.harga_jual) || hargaJualNow;
-
-        const diffBeli = hargaBeliNow - hargaBeliPrev;
-        const pctBeli = hargaBeliPrev > 0 ? (diffBeli / hargaBeliPrev) * 100 : 0;
-
-        const diffJual = hargaJualNow - hargaJualPrev;
-        const pctJual = hargaJualPrev > 0 ? (diffJual / hargaJualPrev) * 100 : 0;
-
-        // Rekap portofolio dari tabel data_aset
         const totalAset = Number(latestAset.total_aset) || 0;
         const totalModal = Number(latestAset.total_modal) || 0;
         const nilaiAplikasi =
@@ -161,7 +135,14 @@ export default async function handler(req, res) {
                 : nilaiAplikasi - totalModal;
         const roiPct = totalModal > 0 ? (untungRugi / totalModal) * 100 : 0;
 
-        // Transaksi pembelian 7 hari terakhir dari tabel investasi
+        // Cek pembelian baru dalam 7 hari terakhir
+        const refDateObj = latestDate ? new Date(`${latestDate}T00:00:00Z`) : new Date();
+        const sevenDaysAgoStr = new Date(
+            refDateObj.getTime() - 7 * 24 * 60 * 60 * 1000
+        )
+            .toISOString()
+            .slice(0, 10);
+
         const weeklyBuys = investasiRows.filter((r) => {
             const d = toDateOnly(r.tanggal_beli);
             return d && d > sevenDaysAgoStr;
@@ -171,43 +152,26 @@ export default async function handler(req, res) {
             (sum, r) => sum + (Number(r.aset) || 0),
             0
         );
-        const weeklyAddedBiaya = weeklyBuys.reduce(
-            (sum, r) => sum + (Number(r.biaya_pembelian) || 0),
-            0
-        );
 
         const statusEmoji = untungRugi >= 0 ? "🟢" : "🔴";
-        const beliTrendIcon = diffBeli >= 0 ? "📈" : "📉";
-        const jualTrendIcon = diffJual >= 0 ? "📈" : "📉";
         const host = req.headers.host || "das-gold-black.vercel.app";
 
-        const aktivitasText =
-            weeklyBuys.length > 0
-                ? `• Tambah Emas: <b>+${formatGram(weeklyAddedGram)} gr</b> (${weeklyBuys.length}x transaksi)\n• Dana Masuk: <b>${formatRupiah(weeklyAddedBiaya)}</b>`
-                : `• Belum ada pembelian baru dalam 7 hari terakhir.`;
+        const lines = [
+            `📊 <b>GoldDash</b> • ${formatTanggalSingkat(latestDate)}`,
+            ``,
+            `• Emas: <b>${formatGram(totalAset)} gr</b>`,
+            `• Modal: ${formatRupiah(totalModal)}`,
+            `• Aset: <b>${formatRupiah(nilaiAplikasi)}</b>`,
+            `• Untung/Rugi: ${statusEmoji} <b>${formatRupiah(untungRugi, true)} (${formatPct(roiPct)})</b>`
+        ];
 
-        const message = [
-            `📊 <b>RINGKASAN MINGGUAN GOLDDASH</b>`,
-            `<i>Update per ${formatTanggalIndo(latestDate)}</i>`,
-            ``,
-            `💰 <b>Harga Emas (/ 0,01 gr)</b>`,
-            `• Harga Beli: <b>${formatRupiah(hargaBeliNow)}</b>`,
-            `  ${beliTrendIcon} 7 hari: ${formatRupiah(diffBeli, true)} (${formatPct(pctBeli)})`,
-            `• Harga Jual: <b>${formatRupiah(hargaJualNow)}</b>`,
-            `  ${jualTrendIcon} 7 hari: ${formatRupiah(diffJual, true)} (${formatPct(pctJual)})`,
-            `• Spread: ${formatRupiah(spreadNow)} (${spreadPct.toFixed(2).replace(".", ",")}%)`,
-            ``,
-            `🏦 <b>Ringkasan Portofolio</b>`,
-            `• Total Emas: <b>${formatGram(totalAset)} gr</b>`,
-            `• Total Modal: <b>${formatRupiah(totalModal)}</b>`,
-            `• Nilai Aset: <b>${formatRupiah(nilaiAplikasi)}</b>`,
-            `• Untung / Rugi: ${statusEmoji} <b>${formatRupiah(untungRugi, true)} (${formatPct(roiPct)})</b>`,
-            ``,
-            `🛒 <b>Aktivitas 7 Hari Terakhir</b>`,
-            aktivitasText,
-            ``,
-            `🔗 <a href="https://${host}/dashboard.html">Buka Dashboard GoldDash</a>`
-        ].join("\n");
+        if (weeklyBuys.length > 0) {
+            lines.push(
+                `• Minggu ini: <b>+${formatGram(weeklyAddedGram)} gr</b> (${weeklyBuys.length}x beli)`
+            );
+        }
+
+        lines.push(``, `🔗 <a href="https://${host}/dashboard.html">Buka Dashboard</a>`);
 
         const tgRes = await fetch(
             `https://api.telegram.org/bot${botToken}/sendMessage`,
@@ -216,7 +180,7 @@ export default async function handler(req, res) {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     chat_id: chatId,
-                    text: message,
+                    text: lines.join("\n"),
                     parse_mode: "HTML",
                     disable_web_page_preview: true
                 })
