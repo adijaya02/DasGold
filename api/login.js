@@ -4,7 +4,7 @@ import {
     setSessionCookie
 } from "./lib/auth.js";
 
-async function getAllUsers() {
+async function fetchUsers() {
     const supabaseKey = process.env.SUPABASE_KEY;
     const supabaseUrl =
         process.env.SUPABASE_URL || "https://zasjkgrmcvigblpyqsff.supabase.co";
@@ -13,12 +13,15 @@ async function getAllUsers() {
         throw new Error("SUPABASE_KEY belum diatur di Vercel");
     }
 
-    const res = await fetch(`${supabaseUrl}/rest/v1/user?select=id,user_name`, {
-        headers: {
-            apikey: supabaseKey,
-            Authorization: `Bearer ${supabaseKey}`
+    const res = await fetch(
+        `${supabaseUrl}/rest/v1/user?select=id,user_name,password,role`,
+        {
+            headers: {
+                apikey: supabaseKey,
+                Authorization: `Bearer ${supabaseKey}`
+            }
         }
-    });
+    );
 
     const data = await res.json();
     if (!res.ok) {
@@ -55,17 +58,27 @@ export default async function handler(req, res) {
         if (id) {
             authenticatedUser = await verifyCredentials(id, pin);
         } else {
-            const users = await getAllUsers();
-            for (const row of users) {
-                const candidates = [row.user_name, String(row.id)].filter(Boolean);
-                for (const identifier of candidates) {
+            const users = await fetchUsers();
+
+            // 1. Cocokkan PIN langsung di memori tanpa loop jaringan berulang
+            const directMatch = users.find(
+                (row) => String(row.password || "") === pin
+            );
+
+            if (directMatch) {
+                const identifier = directMatch.user_name || String(directMatch.id);
+                authenticatedUser = await verifyCredentials(identifier, pin);
+            } else {
+                // 2. Cadangan jika password di database tersimpan dalam bentuk hash
+                for (const row of users) {
+                    const identifier = row.user_name || String(row.id);
+                    if (!identifier) continue;
                     const matched = await verifyCredentials(identifier, pin);
                     if (matched) {
                         authenticatedUser = matched;
                         break;
                     }
                 }
-                if (authenticatedUser) break;
             }
         }
 
