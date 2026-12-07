@@ -84,7 +84,7 @@ body::after{
 
 .login-card{
     background:#ffffff;
-    padding:40px 36px 34px;
+    padding:40px 32px 34px;
     border-radius:24px;
     box-shadow:0 24px 60px rgba(2, 18, 40, 0.45);
     border:1px solid rgba(255, 255, 255, 0.12);
@@ -193,100 +193,76 @@ body::after{
 }
 
 /* =====================================================
-   FORM INPUTS
+   PIN INPUT SECTION
 ===================================================== */
-.form-group{
-    margin-bottom:18px;
+.pin-section{
+    margin-bottom:20px;
 }
 
-.label-row{
+.pin-header{
     display:flex;
     align-items:center;
     justify-content:space-between;
-    gap:8px;
-    margin-bottom:7px;
+    margin-bottom:12px;
 }
 
-.form-group label{
+.pin-header label{
     font-size:13.5px;
     font-weight:600;
     color:#1e293b;
 }
 
-.caps-badge{
-    display:none;
-    align-items:center;
-    gap:4px;
-    font-size:11px;
-    font-weight:600;
-    color:#b45309;
-    background:#fffbeb;
-    border:1px solid #fde68a;
-    padding:2px 8px;
-    border-radius:6px;
-}
-
-.caps-badge.show{
-    display:inline-flex;
-}
-
-.input-wrapper{
-    position:relative;
-    display:flex;
-    align-items:center;
-}
-
-.input-icon{
-    position:absolute;
-    left:15px;
-    color:#94a3b8;
-    display:flex;
-    align-items:center;
-    pointer-events:none;
-    transition:.25s;
-}
-
-.form-group input{
-    width:100%;
-    padding:13px 44px;
-    border:1.5px solid #e2e8f0;
-    border-radius:12px;
-    outline:none;
-    font-size:14px;
-    color:#0f172a;
-    background:#f8fafc;
-    transition:all .25s ease;
-}
-
-.form-group input::placeholder{
-    color:#94a3b8;
-}
-
-.form-group input:focus{
-    background:#ffffff;
-    border-color:#1f86ff;
-    box-shadow:0 0 0 4px rgba(31, 134, 255, 0.14);
-}
-
-.input-wrapper:focus-within .input-icon{
-    color:#1f86ff;
-}
-
-.toggle-password{
-    position:absolute;
-    right:14px;
+.toggle-pin-btn{
     background:none;
     border:none;
-    color:#94a3b8;
+    color:#64748b;
+    font-size:12.5px;
+    font-weight:500;
     cursor:pointer;
-    display:flex;
+    display:inline-flex;
     align-items:center;
-    padding:4px;
+    gap:5px;
+    padding:4px 6px;
+    border-radius:8px;
     transition:.2s;
 }
 
-.toggle-password:hover{
+.toggle-pin-btn:hover{
+    color:#1f86ff;
+    background:#f1f5f9;
+}
+
+.pin-boxes{
+    display:grid;
+    grid-template-columns:repeat(6, 1fr);
+    gap:9px;
+}
+
+.pin-digit{
+    width:100%;
+    height:54px;
+    text-align:center;
+    font-size:22px;
+    font-weight:700;
     color:#04264a;
+    background:#f8fafc;
+    border:1.5px solid #e2e8f0;
+    border-radius:13px;
+    outline:none;
+    caret-color:#1f86ff;
+    transition:all .2s ease;
+}
+
+.pin-digit:focus{
+    background:#ffffff;
+    border-color:#1f86ff;
+    box-shadow:0 0 0 4px rgba(31, 134, 255, 0.14);
+    transform:translateY(-1px);
+}
+
+.pin-digit.filled{
+    border-color:#cbd5e1;
+    background:#ffffff;
 }
 
 .error-box{
@@ -323,7 +299,7 @@ body::after{
     width:100%;
     border:none;
     padding:14px;
-    margin-top:6px;
+    margin-top:4px;
     border-radius:12px;
     background:linear-gradient(135deg, #1f86ff, #0b5ed7);
     color:#ffffff;
@@ -364,12 +340,22 @@ body::after{
 
 @media (max-width:480px){
     .login-card{
-        padding:32px 22px 26px;
+        padding:32px 20px 26px;
         border-radius:20px;
     }
 
     .brand h1{
         font-size:25px;
+    }
+
+    .pin-boxes{
+        gap:7px;
+    }
+
+    .pin-digit{
+        height:48px;
+        font-size:20px;
+        border-radius:11px;
     }
 }
 </style>
@@ -388,7 +374,7 @@ body::after{
                 </svg>
             </div>
             <h1><span>Gold</span>Dash</h1>
-            <p>Masuk untuk memantau portofolio emas Anda</p>
+            <p>Masukkan PIN untuk membuka portofolio emas</p>
         </div>
 
         <div id="noticeBox" class="notice-box" role="status">
@@ -400,53 +386,21 @@ body::after{
             <button type="button" class="notice-close" id="closeNoticeBtn" aria-label="Tutup">×</button>
         </div>
 
-        <form id="loginForm" onsubmit="return loginUser(event)">
+        <form id="loginForm" onsubmit="return loginWithPin(event)">
 
-            <div class="form-group">
-                <div class="label-row">
-                    <label for="userId">ID Pengguna atau Username</label>
-                </div>
-                <div class="input-wrapper">
-                    <span class="input-icon">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="12" cy="7" r="4"></circle>
-                        </svg>
-                    </span>
-                    <input
-                        type="text"
-                        id="userId"
-                        placeholder="Masukkan ID atau username"
-                        autocomplete="username"
-                        required>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <div class="label-row">
-                    <label for="password">Password</label>
-                    <span id="capsBadge" class="caps-badge">Caps Lock aktif</span>
-                </div>
-                <div class="input-wrapper">
-                    <span class="input-icon">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                        </svg>
-                    </span>
-                    <input
-                        type="password"
-                        id="password"
-                        placeholder="Masukkan password"
-                        autocomplete="current-password"
-                        required>
-                    <button type="button" class="toggle-password" id="togglePassword" aria-label="Lihat Password">
-                        <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <div class="pin-section">
+                <div class="pin-header">
+                    <label for="pin-0">PIN Akses</label>
+                    <button type="button" class="toggle-pin-btn" id="togglePinBtn" aria-label="Lihat PIN">
+                        <svg id="eyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                             <circle cx="12" cy="12" r="3"></circle>
                         </svg>
+                        <span id="togglePinText">Lihat</span>
                     </button>
                 </div>
+
+                <div class="pin-boxes" id="pinBoxes"></div>
             </div>
 
             <div id="errorBox" class="error-box" role="alert">
@@ -455,7 +409,7 @@ body::after{
                     <line x1="12" y1="8" x2="12" y2="12"></line>
                     <line x1="12" y1="16" x2="12.01" y2="16"></line>
                 </svg>
-                <span id="errorText">ID atau password salah!</span>
+                <span id="errorText">PIN salah!</span>
             </div>
 
             <button type="submit" class="login-btn" id="loginBtn">
@@ -476,14 +430,16 @@ body::after{
 </div>
 
 <script>
+    // Ubah angka ini jika panjang PIN kamu bukan 6 digit (misal: 4)
+    const PIN_LENGTH = 4;
+
     const LAST_ACTIVITY_KEY = "golddash_last_activity";
     const SESSION_CACHE_KEY = "golddash_session_cache";
 
-    const userIdInput = document.getElementById("userId");
-    const passwordInput = document.getElementById("password");
-    const togglePasswordBtn = document.getElementById("togglePassword");
+    const pinBoxesContainer = document.getElementById("pinBoxes");
+    const togglePinBtn = document.getElementById("togglePinBtn");
+    const togglePinText = document.getElementById("togglePinText");
     const eyeIcon = document.getElementById("eyeIcon");
-    const capsBadge = document.getElementById("capsBadge");
     const noticeBox = document.getElementById("noticeBox");
     const noticeIcon = document.getElementById("noticeIcon");
     const noticeText = document.getElementById("noticeText");
@@ -491,6 +447,113 @@ body::after{
     const errorBox = document.getElementById("errorBox");
     const errorText = document.getElementById("errorText");
     const loginBtn = document.getElementById("loginBtn");
+
+    let isPinVisible = false;
+    let isSubmitting = false;
+
+    // Render kotak PIN sesuai PIN_LENGTH
+    pinBoxesContainer.style.gridTemplateColumns = `repeat(${PIN_LENGTH}, 1fr)`;
+    const pinInputs = [];
+
+    for (let i = 0; i < PIN_LENGTH; i++) {
+        const input = document.createElement("input");
+        input.type = "password";
+        input.inputMode = "numeric";
+        input.pattern = "[0-9]*";
+        input.maxLength = 1;
+        input.id = `pin-${i}`;
+        input.className = "pin-digit";
+        input.autocomplete = i === 0 ? "one-time-code" : "off";
+        input.setAttribute("aria-label", `Digit PIN ke-${i + 1}`);
+        pinBoxesContainer.appendChild(input);
+        pinInputs.push(input);
+    }
+
+    function getPinValue() {
+        return pinInputs.map(inp => inp.value).join("");
+    }
+
+    function clearPinInputs(focusFirst = true) {
+        pinInputs.forEach(inp => {
+            inp.value = "";
+            inp.classList.remove("filled");
+        });
+        if (focusFirst && pinInputs[0]) {
+            pinInputs[0].focus();
+        }
+    }
+
+    pinInputs.forEach((input, idx) => {
+        input.addEventListener("input", (e) => {
+            errorBox.classList.remove("show");
+            const digit = e.target.value.replace(/\D/g, "").slice(-1);
+            e.target.value = digit;
+            e.target.classList.toggle("filled", Boolean(digit));
+
+            if (digit && idx < PIN_LENGTH - 1) {
+                pinInputs[idx + 1].focus();
+            }
+
+            if (getPinValue().length === PIN_LENGTH && !isSubmitting) {
+                loginWithPin();
+            }
+        });
+
+        input.addEventListener("keydown", (e) => {
+            if (e.key === "Backspace") {
+                errorBox.classList.remove("show");
+                if (!input.value && idx > 0) {
+                    pinInputs[idx - 1].value = "";
+                    pinInputs[idx - 1].classList.remove("filled");
+                    pinInputs[idx - 1].focus();
+                } else {
+                    input.classList.remove("filled");
+                }
+            } else if (e.key === "ArrowLeft" && idx > 0) {
+                pinInputs[idx - 1].focus();
+            } else if (e.key === "ArrowRight" && idx < PIN_LENGTH - 1) {
+                pinInputs[idx + 1].focus();
+            }
+        });
+
+        input.addEventListener("paste", (e) => {
+            e.preventDefault();
+            const pasted = (e.clipboardData || window.clipboardData)
+                .getData("text")
+                .replace(/\D/g, "")
+                .slice(0, PIN_LENGTH);
+
+            if (!pasted) return;
+            errorBox.classList.remove("show");
+
+            pasted.split("").forEach((char, offset) => {
+                if (pinInputs[offset]) {
+                    pinInputs[offset].value = char;
+                    pinInputs[offset].classList.add("filled");
+                }
+            });
+
+            const nextFocus = Math.min(pasted.length, PIN_LENGTH - 1);
+            pinInputs[nextFocus].focus();
+
+            if (pasted.length === PIN_LENGTH && !isSubmitting) {
+                loginWithPin();
+            }
+        });
+    });
+
+    togglePinBtn.addEventListener("click", () => {
+        isPinVisible = !isPinVisible;
+        pinInputs.forEach(inp => {
+            inp.type = isPinVisible ? "text" : "password";
+        });
+        togglePinText.textContent = isPinVisible ? "Sembunyikan" : "Lihat";
+        eyeIcon.innerHTML = isPinVisible
+            ? `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+               <line x1="1" y1="1" x2="23" y2="23"></line>`
+            : `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+               <circle cx="12" cy="12" r="3"></circle>`;
+    });
 
     function clearLocalAuthState() {
         try {
@@ -523,7 +586,7 @@ body::after{
 
     if (isIdleLogout) {
         clearLocalAuthState();
-        showNotice("Sesi berakhir otomatis karena lama tidak ada aktivitas. Silakan masuk kembali.", "idle");
+        showNotice("Sesi berakhir otomatis karena lama tidak ada aktivitas. Silakan masukkan PIN kembali.", "idle");
         window.history.replaceState({}, "", "login.html");
     } else if (isManualLogout) {
         clearLocalAuthState();
@@ -547,41 +610,9 @@ body::after{
             .catch(() => {});
     }
 
-    if (window.innerWidth > 768) {
-        userIdInput.focus();
+    if (pinInputs[0]) {
+        pinInputs[0].focus();
     }
-
-    function updateCapsLockState(e) {
-        if (typeof e.getModifierState !== "function") return;
-        if (e.getModifierState("CapsLock")) {
-            capsBadge.classList.add("show");
-        } else {
-            capsBadge.classList.remove("show");
-        }
-    }
-
-    passwordInput.addEventListener("keydown", updateCapsLockState);
-    passwordInput.addEventListener("keyup", updateCapsLockState);
-    passwordInput.addEventListener("blur", () => {
-        capsBadge.classList.remove("show");
-    });
-
-    togglePasswordBtn.addEventListener("click", () => {
-        const isPassword = passwordInput.type === "password";
-        passwordInput.type = isPassword ? "text" : "password";
-
-        eyeIcon.innerHTML = isPassword
-            ? `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-               <line x1="1" y1="1" x2="23" y2="23"></line>`
-            : `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-               <circle cx="12" cy="12" r="3"></circle>`;
-    });
-
-    [userIdInput, passwordInput].forEach(input => {
-        input.addEventListener("input", () => {
-            errorBox.classList.remove("show");
-        });
-    });
 
     function showError(message) {
         errorText.textContent = message;
@@ -591,15 +622,22 @@ body::after{
         errorBox.classList.add("show");
     }
 
-    async function loginUser(event) {
-        event.preventDefault();
+    async function loginWithPin(event) {
+        if (event) event.preventDefault();
+        if (isSubmitting) return false;
 
-        const id = userIdInput.value.trim();
-        const password = passwordInput.value;
+        const pin = getPinValue();
+        if (pin.length < PIN_LENGTH) {
+            showError(`Masukkan ${PIN_LENGTH} digit PIN terlebih dahulu.`);
+            const emptyInput = pinInputs.find(inp => !inp.value);
+            if (emptyInput) emptyInput.focus();
+            return false;
+        }
 
+        isSubmitting = true;
         loginBtn.disabled = true;
         const originalHTML = loginBtn.innerHTML;
-        loginBtn.innerHTML = `<span>Memverifikasi...</span>`;
+        loginBtn.innerHTML = `<span>Memverifikasi PIN...</span>`;
 
         try {
             const res = await fetch("/api/login", {
@@ -607,7 +645,7 @@ body::after{
                 headers: { "Content-Type": "application/json" },
                 credentials: "same-origin",
                 cache: "no-store",
-                body: JSON.stringify({ id, password })
+                body: JSON.stringify({ pin, password: pin })
             });
 
             const rawText = await res.text();
@@ -626,13 +664,13 @@ body::after{
                 return false;
             }
 
-            showError(data?.message || data?.error || `Gagal login (HTTP ${res.status})`);
-            loginBtn.disabled = false;
-            loginBtn.innerHTML = originalHTML;
-            passwordInput.focus();
+            showError(data?.message || data?.error || "PIN yang dimasukkan salah!");
+            clearPinInputs(true);
         } catch (err) {
             console.error(err);
             showError("Gagal terhubung ke server. Coba lagi.");
+        } finally {
+            isSubmitting = false;
             loginBtn.disabled = false;
             loginBtn.innerHTML = originalHTML;
         }
