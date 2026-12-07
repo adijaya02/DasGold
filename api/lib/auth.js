@@ -33,6 +33,48 @@ function checkPassword(inputPassword, storedPassword) {
     return safeEqual(String(inputPassword).trim(), stored);
 }
 
+export async function verifyPin(pin) {
+    if (!process.env.SUPABASE_KEY) {
+        throw new Error("Environment variable SUPABASE_KEY belum diatur");
+    }
+
+    const cleanPin = String(pin || "").trim();
+    if (!cleanPin) return null;
+
+    const supabaseUrl =
+        process.env.SUPABASE_URL || "https://zasjkgrmcvigblpyqsff.supabase.co";
+
+    const url = `${supabaseUrl}/rest/v1/user?select=id,user_name,password,role&order=id.asc`;
+
+    const response = await fetch(url, {
+        headers: {
+            apikey: process.env.SUPABASE_KEY,
+            Authorization: `Bearer ${process.env.SUPABASE_KEY}`
+        }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(`Supabase error (${response.status}): ${JSON.stringify(data)}`);
+    }
+
+    if (!Array.isArray(data) || data.length === 0) {
+        return null;
+    }
+
+    const matchedUser = data.find((u) => checkPassword(cleanPin, u.password));
+    if (!matchedUser) {
+        return null;
+    }
+
+    return {
+        id: matchedUser.id,
+        user_name: matchedUser.user_name || String(matchedUser.id),
+        role: matchedUser.role || "viewer"
+    };
+}
+
 export async function verifyCredentials(loginInput, password) {
     if (!process.env.SUPABASE_KEY) {
         throw new Error("Environment variable SUPABASE_KEY belum diatur");
@@ -46,7 +88,6 @@ export async function verifyCredentials(loginInput, password) {
 
     const isNumericId = /^\d+$/.test(cleanInput);
 
-    // Gunakan eq (exact match, tanpa wildcard & case-sensitive)
     const filter = isNumericId
         ? `or=(id.eq.${cleanInput},user_name.eq.${encodeURIComponent(cleanInput)})`
         : `user_name.eq.${encodeURIComponent(cleanInput)}`;
@@ -70,7 +111,6 @@ export async function verifyCredentials(loginInput, password) {
         return null;
     }
 
-    // Pastikan ID/username DAN password benar-benar cocok secara identik
     const matchedUser = data.find((u) => {
         const idMatch = isNumericId && safeEqual(String(u.id), cleanInput);
         const nameMatch =
